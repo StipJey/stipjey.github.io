@@ -1,0 +1,121 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import TelegramIcon from '../components/TelegramIcon.astro';
+import PromoFlight from '../components/PromoFlight.astro';
+import '../styles/promo-games.css';
+
+const telegram = 'https://t.me/stipjey';
+const title = 'Разработка промоигр для бизнеса и геймификация приложений — Евгений Черкасов';
+const description = 'Создаю игры и промостраницы для банков, ретейла и онлайн-сервисов. Встраиваю игру в приложение, подключаю авторизацию, бонусы и аналитику. Попробуйте демо.';
+const formats = [
+    ['Банк', 'Знакомство с кешбэком', 'Клиент выбирает категории на месяц и получает попытку в игре. За собранные монеты открывается дополнительная категория.'],
+    ['Ретейл', 'Повторная покупка', 'После покупки в приложении появляется наклейка. За полную коллекцию магазин выдаёт промокод на следующий заказ.'],
+    ['Онлайн-сервис', 'Первые шаги в продукте', 'Вместо длинной инструкции новичок проходит квест. Создаёт проект, приглашает коллегу и открывает неделю доступа к платным функциям.'],
+];
+const faq = [
+    ['Можно заказать только промостраницу?', 'Да. На отдельной странице можно показать условия акции, добавить форму участия и вести посетителей в приложение по ссылке.'],
+    ['Как встроить игру в мобильное приложение?', 'В нативном приложении игру можно открыть в WebView, на сайте — в iframe. С вашей командой согласуем передачу сессии, возврат из игры и переходы к нужным экранам.'],
+    ['Придётся ли клиенту входить заново?', 'Если ваш сервис передаёт одноразовый код для входа, игра узнает участника по действующей сессии. Для отдельной промостраницы можно подключить подтверждение номера телефона через ваш сервис.'],
+    ['Как избежать повторной выдачи приза?', 'Сервер проверяет условия акции и фиксирует идентификатор выдачи. Если связь оборвётся, повторный запрос с тем же идентификатором должен вернуть прежний результат. Для этого согласуем правила и возможности вашего API.'],
+    ['Как измерить эффект от игры?', 'До запуска определим целевое действие. Например, сравним долю клиентов, выбравших категории кешбэка, в группе с игрой и в контрольной группе. Отдельно посмотрим, сколько людей начали раунд, завершили его и забрали награду.'],
+    ['Сколько стоит разработка и какие сроки?', 'Оценка зависит от механики, объёма графики, числа интеграций и ожидаемой нагрузки. Пришлите цель акции, площадку и дату запуска. Предложу состав первой версии и оценю сроки и стоимость.'],
+];
+const service = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Разработка промоигр для бизнеса',
+    description,
+    url: new URL(Astro.url.pathname, Astro.site),
+    provider: { '@type': 'Person', name: 'Евгений Черкасов', url: Astro.site },
+};
+---
+<!doctype html>
+<html lang="ru">
+    <head>
+        <BaseHead {title} {description} image="/og/promo-games.jpg" imageWidth={1200} imageHeight={630} />
+        <meta property="og:image:alt" content="Промоигры для бизнеса. Лисёнок на самолёте собирает монеты." />
+        <script type="application/ld+json" set:html={JSON.stringify(service)} />
+    </head>
+    <body class="promo">
+        <a class="skip" href="#main">К содержанию</a>
+        <header class="wrap bar">
+            <a href="/" class="author">
+                <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true">
+                    <path fill="#fa5426" d="M8 3H32V6H35V12H38V20H40V27H37V30H30V27H27V24H13V27H10V30H3V27H0V20H2V12H5V6H8Z"/>
+                    <path fill="white" d="M10 10H14V14H18V18H14V22H10V18H6V14H10ZM24 16H28V20H24ZM29 11H33V15H29Z"/>
+                </svg>
+                Евгений Черкасов
+            </a>
+            <nav aria-label="Разделы страницы">
+                <a href="#formats">Сценарии</a>
+                <a href="#integration">Интеграция</a>
+                <a href="#faq">Вопросы</a>
+            </nav>
+            <a class="contact" href={telegram} data-goal="telegram"><TelegramIcon /> Telegram</a>
+        </header>
+        <main id="main">
+            <section class="wrap hero">
+                <div>
+                    <p class="label">Разработка на заказ</p>
+                    <h1>Промоигры<br/>для бизнеса</h1>
+                    <p class="lead">Создаю игры и интерактивные акции для банков, магазинов и сервисов. Встраиваю их в ваше приложение и подключаю программу лояльности.</p>
+                    <a class="cta" href={telegram} data-goal="telegram"><TelegramIcon /> Обсудить проект</a>
+                    <p class="proof">Мой опыт — <a href="/projects/#luckybroker">игры</a> и <a href="/projects/#vtb">программа лояльности ВТБ</a></p>
+                </div>
+                <PromoFlight {telegram} />
+            </section>
+            <section class="wrap block" id="formats">
+                <p class="label">Сценарии акций</p>
+                <h2>Что получает ваш клиент</h2>
+                <div class="formats">
+                    {formats.map(([industry,heading,text],i) => (
+                        <article>
+                            <span>0{i+1} / {industry}</span>
+                            <h3>{heading}</h3>
+                            <p>{text}</p>
+                        </article>
+                    ))}
+                </div>
+            </section>
+            <section class="wrap block split" id="integration">
+                <div>
+                    <p class="label">Интеграция</p>
+                    <h2>Как запустить игру в приложении банка</h2>
+                </div>
+                <ol>
+                    <li><h3>Выбираем действие</h3><p>Допустим, клиенты забывают выбрать кешбэк. Вместе с командой банка решаем, где показать приглашение в игру и какую награду предложить.</p></li>
+                    <li><h3>Проверяем прототип</h3><p>Собираю короткий раунд в стиле вашего бренда. На телефоне проходим весь путь от баннера до выбора категории и первого полёта.</p></li>
+                    <li><h3>Подключаем сервисы банка</h3><p>Связываем игру с учётной записью клиента. После раунда сервер проверяет результат и передаёт запрос на награду в систему лояльности. До запуска тестируем повторный вход, сбои связи и события аналитики.</p></li>
+                </ol>
+            </section>
+            <div class="statement">
+                <p class="wrap">{'Игра заканчивается. У клиента остаётся повод вернуться в приложение.'.split(' ').map((word,i) => <span style={`--i:${i}`}>{word} </span>)}</p>
+            </div>
+            <section class="wrap block split" id="faq">
+                <h2>Вопросы о запуске</h2>
+                <div>
+                    {faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+                </div>
+            </section>
+            <section class="wrap closing">
+                <h2>Какую задачу решит ваша игра?</h2>
+                <p>Напишите в Telegram, что вы хотите предложить клиентам и когда планируете старт. Для первого разговора достаточно идеи.</p>
+                <a href={telegram} data-goal="telegram" class="cta"><TelegramIcon /> Обсудить проект</a>
+            </section>
+        </main>
+        <footer class="wrap bar"><a href="/">Евгений Черкасов</a><a href="/projects/">Все проекты →</a></footer>
+        <script>
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const observer = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    }
+                });
+                document.querySelectorAll('.block, .statement').forEach((el) => observer.observe(el));
+            }
+        </script>
+    </body>
+</html>
