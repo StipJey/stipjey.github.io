@@ -35,24 +35,22 @@ test('Приватность, выбор чата и события Wrapped', as
         mimeType: 'application/json',
         buffer: Buffer.from(JSON.stringify({ chats })),
     });
-    const create = page.locator('#generate');
-    await expect(create).toBeEnabled();
-    await expect(page.locator('#editorPanel')).toBeHidden();
-    await create.click();
     const editor = page.locator('#editor');
     await expect(editor).toContainText('Опрос от');
     await expect(editor).not.toContainText('Личный');
     await page.locator('#quotes').check();
-    await expect(page.locator('#webm')).toBeDisabled();
-    await create.click();
     await expect(editor).toContainText('Личный вопрос');
-    await page.locator('#anon').check();
-    await expect(page.locator('#quotes')).toBeDisabled();
-    await create.click();
+    await page.click('#names');
+    await page.getByLabel('В видео вместо Личное имя').fill('Псевдоним');
+    await page.locator('#quotes').uncheck();
     await expect(editor).toContainText('Опрос от');
+    await expect(page.locator('#nameRows input').last()).toHaveValue(
+        'Псевдоним'
+    );
     await page.selectOption('#chat', { label: 'Второй' });
-    await expect(page.locator('#record')).toBeDisabled();
-    await expect(editor).toBeEmpty();
+    await expect(page.locator('#record')).toBeEnabled();
+    await page.click('#names');
+    await expect(page.locator('#nameRows input').last()).toHaveValue('');
     const queue = await page.evaluate(() =>
         window.ym.a.map((call) => Array.from(call))
     );
@@ -62,7 +60,9 @@ test('Приватность, выбор чата и события Wrapped', as
         'reachGoal',
         'wrapped_story_ready',
     ]);
-    expect(JSON.stringify(queue)).not.toMatch(/secret|Личн|Первый|Второй/);
+    expect(JSON.stringify(queue)).not.toMatch(
+        /Псевдоним|secret|Личн|Первый|Второй/
+    );
 });
 
 test('Демо и редактирование на телефоне', async ({ page }) => {
@@ -79,4 +79,68 @@ test('Демо и редактирование на телефоне', async ({ 
         /^https:\/\/t.me\//
     );
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
+});
+
+test('Автопересчёт, замена имён и отмена записи', async ({ page }) => {
+    const downloads = [];
+    page.on('download', (d) => downloads.push(d));
+    await page.evaluate(() => {
+        const draw = CanvasRenderingContext2D.prototype.fillText;
+        window.labels = [];
+        CanvasRenderingContext2D.prototype.fillText = function (...args) {
+            window.labels.push(args[0]);
+            return draw.apply(this, args);
+        };
+    });
+    const data = {
+        name: 'Пётр Девопс',
+        type: 'personal_chat',
+        messages: ['Василий Иванов', 'Пётр Девопс'].flatMap((from, i) =>
+            [2025, 2026].map((year) => ({
+                type: 'message',
+                from,
+                from_id: 'user' + i,
+                date: year + '-01-02T12:00:00',
+                text: 'Привет',
+            }))
+        ),
+    };
+    await page
+        .locator('#file')
+        .setInputFiles({
+            name: 'result.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(data)),
+        });
+    await expect(page.locator('#analysisStatus')).toContainText(
+        'Сообщений — 2'
+    );
+    await page.selectOption('#year', 'all');
+    await expect(page.locator('#analysisStatus')).toContainText(
+        'Сообщений — 4'
+    );
+    await page.click('[data-mode=love]');
+    await expect(page.locator('#editor')).toContainText('Наш год вдвоём');
+    await page.click('#names');
+    await page.getByLabel('В видео вместо Василий Иванов').fill('Я');
+    await page.getByLabel('В видео вместо Пётр Девопс').fill('Петя');
+    await page.evaluate(() => (window.labels = []));
+    await page.selectOption('#theme', 'warm');
+    const labels = await page.evaluate(() => window.labels);
+    expect(labels).toEqual(expect.arrayContaining(['Я', 'Петя']));
+    expect(labels.join(' ')).not.toMatch(/Василий|Девопс/);
+    for (let i = 0; i < 2; i++) {
+        await page.click('#webm');
+        await expect(page.locator('#progress')).toBeVisible();
+        await expect
+            .poll(() => page.locator('#progress').evaluate((el) => el.value))
+            .toBeGreaterThan(0);
+        await page.click('#cancel');
+        await expect(page.locator('#webm')).toBeEnabled();
+        await expect(page.locator('#hint')).toContainText('отменена');
+    }
+    await expect(page.getByLabel('В видео вместо Пётр Девопс')).toHaveValue(
+        'Петя'
+    );
+    expect(downloads).toHaveLength(0);
 });

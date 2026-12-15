@@ -354,3 +354,62 @@
 .support a:hover {
     text-decoration: underline;
 }
+.wrapped #exports[hidden] {
+    display: none;
+}
+#recordingPanel:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 14px;
+    font-weight: 650;
+}
+#progress {
+    width: 100%;
+    height: 12px;
+    accent-color: var(--brand);
+}
+#cancel {
+    grid-column: 2;
+    grid-row: 1/3;
+}
+#namePanel .quiet {
+    font-size: 14px;
+    margin: 12px 0;
+}
+.name-list {
+    max-height: 340px;
+    overflow: auto;
+}
+.name-list table {
+    display: table;
+    white-space: normal;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.name-list th,
+.name-list td {
+    padding: 8px 6px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    color: inherit;
+    background: var(--surface-raised);
+}
+.name-list thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-soft);
+}
+.name-list input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    background: var(--surface);
+    padding: 10px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+}

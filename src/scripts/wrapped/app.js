@@ -7,7 +7,8 @@ function track(action) {
 }
 for (const id of [
     'demo',
-    'generate',
+    'names',
+    'cancel',
     'restore',
     'prev',
     'play',
@@ -22,7 +23,7 @@ for (const id of [
 ]) {
     document.getElementById(id).addEventListener('click', () => track(id));
 }
-for (const id of ['chat', 'year', 'theme', 'anon', 'quotes', 'seek']) {
+for (const id of ['chat', 'year', 'theme', 'quotes', 'seek']) {
     document.getElementById(id).addEventListener('change', () => track(id));
 }
 for (const modeName of Object.keys(MODES)) {
@@ -446,11 +447,19 @@ function frame(t) {
             mx = Math.max(1, ...r.map((x) => x[1]));
         let step = Math.min(96, 425 / Math.max(1, r.length)),
             start = 365;
-        r.forEach(([label, v], j) =>
+        r.forEach(([label, v, author], j) =>
             show(0.12 + j * 0.09, () => {
                 let y = start + j * step,
                     fs = r.length > 5 ? 19 : 23;
-                fit(String(label), 34, y, fs, 342, P[2], 700);
+                fit(
+                    aliases.get(author) || String(label),
+                    34,
+                    y,
+                    fs,
+                    342,
+                    P[2],
+                    700
+                );
                 text(ru(v), 506, y, fs, P[2], 800, 'right');
                 rr(34, y + 10, 472, 14, 7, P[2] + '33');
                 rr(
@@ -493,7 +502,7 @@ function frame(t) {
         rr(x, 24, w, 4, 2, P[2] + '55');
         if (j <= i) rr(x, 24, w * (j < i ? 1 : clamp(local / dur)), 4, 2, P[2]);
     }
-    fit(stats?.name || 'TELEGRAM WRAPPED', 34, 62, 15, 365, P[2], 800);
+    fit(chatTitle() || 'TELEGRAM WRAPPED', 34, 62, 15, 365, P[2], 800);
     text(
         `${String(i + 1).padStart(2, '0')} / ${cards.length}`,
         506,
@@ -519,12 +528,78 @@ function modeSet(m) {
         b.setAttribute('aria-pressed', String(b.dataset.mode === m));
     });
 }
+let request = 0;
+const aliases = new Map();
+const titleKey = Symbol('chat');
+let chatKey = titleKey;
+function chatTitle() {
+    return aliases.get(chatKey) || stats.name;
+}
+function showNames(open) {
+    $('namePanel').hidden = !open;
+    $('names').setAttribute('aria-expanded', String(open));
+    $('nameRows').replaceChildren();
+    if (!open || !stats) return;
+    const rows = document.createDocumentFragment();
+    function addRow(key, original) {
+        const row = document.createElement('tr');
+        const label = document.createElement('th');
+        label.scope = 'row';
+        label.textContent = original;
+        const cell = document.createElement('td');
+        const input = document.createElement('input');
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.maxLength = 80;
+        input.placeholder = original;
+        input.value = aliases.get(key) || '';
+        input.setAttribute('aria-label', 'В видео вместо ' + original);
+        input.oninput = () => {
+            if (input.value.trim()) aliases.set(key, input.value.trim());
+            else aliases.delete(key);
+            pause();
+            const i = cards.findIndex((c) => c.rows?.some((r) => r[2] === key));
+            if (i >= 0) seek((i * D) / cards.length + 1.6);
+        };
+        cell.append(input);
+        row.append(label, cell);
+        rows.append(row);
+    }
+    if (stats.name && !stats.people.some((p) => p.id === chatKey))
+        addRow(chatKey, stats.name);
+    for (const person of stats.people) addRow(person.id, person.name);
+    $('nameRows').append(rows);
+}
+$('names').onclick = () => showNames($('namePanel').hidden);
+function applyStory() {
+    renderMode = mode;
+    cards = makeStories(stats, renderMode);
+    baseCards = structuredClone(cards);
+    $('editorPanel').hidden = false;
+    status(
+        'analysisStatus',
+        `${stats.first} — ${stats.last} · Сообщений — ${ru(stats.n)} · Карточек — ${cards.length}`
+    );
+    if ((mode === 'love' || mode === 'friends') && stats.participants !== 2)
+        status(
+            'analysisStatus',
+            `Найдено авторов: ${stats.participants}. Для чатов не из двух человек лучше режим группы.`,
+            true
+        );
+    renderEditor();
+    pos = 0;
+    update();
+    unlock();
+    status('hint', 'Проверьте карточки перед публикацией. Видео без звука.');
+}
 function createWorker(demo) {
+    let first = true;
     const w = new Worker(new URL('./analysis.worker.js', import.meta.url), {
         type: 'module',
     });
     w.onmessage = ({ data: d }) => {
-        if (worker !== w) return;
+        if (worker !== w || (d.request !== undefined && d.request !== request))
+            return;
         if (d.cmd === 'loaded') {
             chatList = d.chats;
             loaded = true;
@@ -541,50 +616,33 @@ function createWorker(demo) {
                 'fileStatus',
                 `${sourceName} · ${chatList.length === 1 ? 'Записей в файле — ' + ru(chatList[0].count) : 'Чатов — ' + chatList.length}`
             );
-            status('analysisStatus', '');
-            if (demo) generateStory();
-            else track('file_loaded');
+            if (!demo) track('file_loaded');
         } else if (d.cmd === 'result') {
             track(demo ? 'demo_ready' : 'story_ready');
             stats = d.stats;
-            renderMode = mode;
-            cards = makeStories(stats, renderMode);
-            baseCards = structuredClone(cards);
-            $('editorPanel').hidden = false;
-            status(
-                'analysisStatus',
-                `${stats.first} — ${stats.last} · Сообщений — ${ru(stats.n)} · Карточек — ${cards.length}`
-            );
-            if (
-                (mode === 'love' || mode === 'friends') &&
-                stats.participants !== 2
-            )
-                status(
-                    'analysisStatus',
-                    `Найдено авторов: ${stats.participants}. Для чатов не из двух человек лучше режим группы.`,
-                    true
-                );
-            $('generate').disabled = false;
-            renderEditor();
-            pos = 0;
-            update();
-            unlock();
-            $('hint').textContent =
-                'Готово. Проверьте карточки перед публикацией. MP4 — при поддержке H.264.';
-            if (demo && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-                start(0);
-            if (matchMedia('(max-width: 800px)').matches)
-                $('preview').scrollIntoView({ block: 'start' });
+            // Keep the title alias even for years when this person did not write.
+            if (chatKey === titleKey && !aliases.has(titleKey)) {
+                chatKey =
+                    stats.people.find((p) => p.name === stats.name)?.id ??
+                    titleKey;
+            }
+            applyStory();
+            showNames(!$('namePanel').hidden);
+            if (first && demo) {
+                if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+                    start(0);
+                if (matchMedia('(max-width: 800px)').matches)
+                    $('preview').scrollIntoView({ block: 'start' });
+            }
+            first = false;
         } else if (d.cmd === 'error') {
             track('analysis_error');
             status(loaded ? 'analysisStatus' : 'fileStatus', d.message, true);
             unlock();
-            $('generate').disabled = !loaded;
         }
     };
     w.onerror = (e) => {
         status('fileStatus', 'Ошибка Web Worker: ' + e.message, true);
-        $('generate').disabled = true;
     };
     return w;
 }
@@ -599,7 +657,7 @@ function setChat() {
         $('year').append(o);
     }
     $('year').disabled = !c.years.length;
-    $('generate').disabled = !c.years.length;
+
     modeSet(
         /channel/.test(c.type || '')
             ? 'channel'
@@ -608,6 +666,10 @@ function setChat() {
               : 'group'
     );
     $('quotes').checked = false;
+    chatKey = titleKey;
+    aliases.clear();
+    showNames(false);
+    generateStory();
 }
 function load(file, demo = false) {
     if (!file || recording) return;
@@ -619,7 +681,9 @@ function load(file, demo = false) {
     stats = null;
     pos = 0;
     $('editorPanel').hidden = true;
-    $('generate').disabled = true;
+    chatKey = titleKey;
+    aliases.clear();
+    showNames(false);
     $('year').disabled = true;
     $('chatField').hidden = true;
     unlock();
@@ -653,40 +717,19 @@ $('drop').ondrop = (e) => {
     load(e.dataTransfer.files[0]);
 };
 
-function resetStory() {
-    if (!cards.length) return;
-    pause();
-    cards = [];
-    baseCards = [];
-    stats = null;
-    pos = 0;
-    $('editorPanel').hidden = true;
-    $('editor').replaceChildren();
-    unlock();
-    update();
-    status('hint', 'Видео без звука · 60 секунд');
-    status('analysisStatus', 'Настройки изменились. Создайте ролик заново.');
-}
-$('chat').onchange = () => {
-    resetStory();
-    setChat();
-};
+$('chat').onchange = setChat;
 $('modes').onclick = (e) => {
     const b = e.target.closest('[data-mode]');
     if (!b || recording || mode === b.dataset.mode) return;
-    resetStory();
+    pause();
     modeSet(b.dataset.mode);
+    if (stats) applyStory();
 };
 $('theme').onchange = () => {
     theme = $('theme').value;
     update();
 };
-$('anon').onchange = () => {
-    resetStory();
-    if ($('anon').checked) $('quotes').checked = false;
-    $('quotes').disabled = $('anon').checked;
-};
-$('quotes').onchange = $('year').onchange = resetStory;
+$('quotes').onchange = $('year').onchange = generateStory;
 $('demo').onclick = () => {
     const messages = Array.from({ length: 365 }, (_, day) =>
         Array.from({ length: 1 + (day % 17) }, (_, j) => ({
@@ -712,7 +755,7 @@ $('demo').onclick = () => {
         true
     );
 };
-$('generate').onclick = generateStory;
+
 function generateStory() {
     if (!loaded || recording) return;
     pause();
@@ -721,18 +764,17 @@ function generateStory() {
     stats = null;
     pos = 0;
     $('editorPanel').hidden = true;
-    for (let id of ['play', 'pause', 'prev', 'next', 'seek', 'record', 'webm'])
-        $(id).disabled = true;
+    $('editor').replaceChildren();
+    $('nameRows').replaceChildren();
+    unlock();
     update();
-    $('generate').disabled = true;
-    for (let id of ['chat', 'year', 'quotes', 'anon']) $(id).disabled = true;
-    document.querySelectorAll('.mode').forEach((b) => (b.disabled = true));
     status('analysisStatus', 'Считаем статистику…');
     worker.postMessage({
         cmd: 'analyze',
+        request: ++request,
         index: +$('chat').value,
         year: $('year').value,
-        opts: { anon: $('anon').checked, quotes: $('quotes').checked },
+        opts: { quotes: $('quotes').checked },
     });
 }
 function renderEditor() {
@@ -855,11 +897,12 @@ function tick(now) {
     if (!playing) return;
     pos = Math.min(D, (now - origin) / 1000);
     update();
-    if (recording)
-        status(
-            'hint',
-            `Запись видео · ${Math.floor((pos / 60) * 100)}% · не сворачивайте вкладку`
-        );
+    if (recording) {
+        $('progress').value = pos;
+        const label = 'Запись видео · ' + Math.floor((pos / D) * 100) + '%';
+        if ($('recordingLabel').textContent !== label)
+            $('recordingLabel').textContent = label;
+    }
     if (pos >= D) {
         playing = false;
         update();
@@ -963,16 +1006,22 @@ function unlock() {
     $('editorPanel').inert = false;
     for (let id of ['play', 'pause', 'prev', 'next', 'seek', 'record', 'webm'])
         $(id).disabled = !cards.length;
-    for (let id of ['file', 'theme', 'anon', 'quotes', 'chat'])
-        $(id).disabled = false;
-    $('quotes').disabled = $('anon').checked;
+    for (let id of ['file', 'theme', 'quotes', 'chat']) $(id).disabled = false;
+    $('names').disabled = !stats || (!stats.name && !stats.people.length);
+    $('namePanel').inert = false;
     $('year').disabled = !loaded;
-    $('generate').disabled = !loaded;
+
     document.querySelectorAll('.mode').forEach((b) => (b.disabled = false));
     $('editorPanel').classList.remove('loading');
     $('drop').classList.remove('loading');
 }
 function lock() {
+    $('namePanel').inert = true;
+    $('exports').hidden = true;
+    $('recordingPanel').hidden = false;
+    $('progress').value = 0;
+    status('hint', 'Не сворачивайте вкладку до окончания записи.');
+    $('cancel').focus({ preventScroll: true });
     $('demo').disabled = true;
     $('editorPanel').inert = true;
     for (let id of [
@@ -985,18 +1034,27 @@ function lock() {
         'webm',
         'file',
         'theme',
-        'anon',
+        'names',
         'quotes',
         'chat',
         'year',
-        'generate',
     ])
         $(id).disabled = true;
     document.querySelectorAll('.mode').forEach((b) => (b.disabled = true));
     $('editorPanel').classList.add('loading');
     $('drop').classList.add('loading');
 }
+$('cancel').onclick = () => {
+    if (!recording) return;
+    if (rec.state !== 'inactive') rec.stop();
+    pos = 0;
+    finish();
+    status('hint', 'Запись отменена. Карточки и настройки сохранены.');
+};
 function finish() {
+    rec = null;
+    $('exports').hidden = false;
+    $('recordingPanel').hidden = true;
     recording = false;
     playing = false;
     cancelAnimationFrame(raf);
@@ -1029,8 +1087,7 @@ function record(format) {
         return;
     }
     pause();
-    let chunks = [],
-        failed = false;
+    const chunks = [];
     try {
         pos = 0;
         update();
@@ -1046,19 +1103,21 @@ function record(format) {
             } catch {}
         }
         if (!rec) throw Error('Кодировщик недоступен');
+        const session = rec;
         rec.ondataavailable = (e) => {
             if (e.data.size) chunks.push(e.data);
         };
         rec.onerror = () => {
-            failed = true;
+            if (rec !== session) return;
             finish();
             status('hint', 'Ошибка записи видео.', true);
         };
         rec.onstop = async () => {
-            if (failed) return;
+            if (rec !== session) return;
             try {
                 let blob = new Blob(chunks, { type: 'video/' + format }),
                     h = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+                if (rec !== session) return;
                 if (
                     blob.size < 100 ||
                     (format === 'mp4'
@@ -1091,7 +1150,7 @@ function record(format) {
                     true
                 );
             } finally {
-                finish();
+                if (rec === session) finish();
             }
         };
         recording = true;

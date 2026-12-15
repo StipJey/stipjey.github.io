@@ -296,7 +296,7 @@ function makeStories(s, mode) {
                     : 'Кто сколько написал',
                 s.people
                     .slice(0, mode === 'group' ? 5 : 2)
-                    .map((p) => [p.name, p.n]),
+                    .map((p) => [p.name, p.n, p.id]),
                 mode === 'group'
                     ? 'Без вас чат был бы совсем другим.'
                     : 'Хорошо, что есть кому написать.',
@@ -309,7 +309,7 @@ function makeStories(s, mode) {
                     mode === 'love' ? 88 : 78,
                     'ПЕРВЫЕ СООБЩЕНИЯ',
                     'Кто чаще писал первым',
-                    starters.slice(0, 5).map((p) => [p.name, p.starts]),
+                    starters.slice(0, 5).map((p) => [p.name, p.starts, p.id]),
                     'С одного сообщения всё и начинается.',
                     'bolt'
                 );

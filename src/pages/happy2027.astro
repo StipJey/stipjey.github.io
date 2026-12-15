@@ -82,10 +82,17 @@ const app = {
                 <div class="checks">
                     <label>
                         <input id="quotes" type="checkbox"> Показывать цитаты, частые слова и тексты опросов</label>
-                    <label>
-                        <input id="anon" type="checkbox"> Скрыть имена, название чата и цитаты</label>
                 </div>
-                <button id="generate" class="primary wide" disabled>Создать Wrapped →</button>
+                <button id="names" class="wide" aria-controls="namePanel" aria-expanded="false" disabled>Изменить имена</button>
+                <div id="namePanel" hidden>
+                    <p class="quiet">Замены сразу видны в видео. Текст цитат и опросов остаётся как в переписке.</p>
+                    <div class="name-list">
+                        <table>
+                            <thead><tr><th>В файле JSON</th><th>В видео</th></tr></thead>
+                            <tbody id="nameRows"></tbody>
+                        </table>
+                    </div>
+                </div>
                 <div class="status" id="analysisStatus" aria-live="polite"></div>
             </section>
             <section class="tile preview" id="preview" aria-label="Предпросмотр видео">
@@ -106,9 +113,14 @@ const app = {
                     <span id="clock">0:00 / 1:00</span>
                     <span id="page">9:16 · 1080p</span>
                 </div>
-                <div class="exports">
-                    <button class="primary" id="record" disabled>↓ MP4</button>
-                    <button id="webm" disabled>↓ WebM</button>
+                <div class="exports" id="exports">
+                    <button class="primary" id="record" disabled>↓ Скачать MP4</button>
+                    <button id="webm" disabled>↓ Скачать WebM</button>
+                </div>
+                <div id="recordingPanel" hidden>
+                    <label for="progress" id="recordingLabel">Запись видео</label>
+                    <progress id="progress" max="60" value="0"></progress>
+                    <button id="cancel">Отменить</button>
                 </div>
                 <div class="status" id="hint" aria-live="polite">Загрузите JSON, чтобы создать историю. Видео без звука.</div>
             </section>
@@ -123,7 +135,7 @@ const app = {
             </section>
             <aside class="tile support">
                 <TelegramIcon />
-                <p>Нужна помощь или есть идея? Напишите <a href="https://t.me/stipjey" data-goal="telegram" target="_blank" rel="noopener noreferrer">мне в Telegram</a> или загляните в канал <a id="support" href={TELEGRAM_CHANNEL} target="_blank" rel="noopener noreferrer">«Заметки о работе» ↗</a></p>
+                <p>Нужна помощь или есть идея? Напишите в личные сообщения канала <a id="support" href={TELEGRAM_CHANNEL} target="_blank" rel="noopener noreferrer">«Евгений Черкасов» ↗</a></p>
             </aside>
             <section class="tile help" id="export">
                 <h2>Как получить историю чата Telegram</h2>
@@ -134,7 +146,7 @@ const app = {
                 </ol>
                 <details>
                     <summary>Как сохранить видео с итогами года?</summary>
-                    <p>Выберите год или всю историю и нажмите «Создать Wrapped». Проверьте имена и подписи, удалите лишние карточки. Выберите MP4 или WebM и оставьте вкладку открытой на минуту. Доступные форматы зависят от браузера. Ролик записывается без звука.</p>
+                    <p>Выберите год или всю историю. Видео обновится автоматически. Проверьте имена и подписи, удалите лишние карточки. Выберите MP4 или WebM и оставьте вкладку открытой на минуту. Доступные форматы зависят от браузера. Ролик записывается без звука.</p>
                 </details>
                 <details>
                     <summary>Как считаются итоги и где хранятся данные?</summary>

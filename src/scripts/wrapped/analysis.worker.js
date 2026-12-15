@@ -69,7 +69,7 @@ function calc(c, year, opts) {
         );
     if (!ms.length) throw Error('За выбранный период нет сообщений.');
     const S = {
-        name: opts.anon ? '' : trunc(c.name, 80),
+        name: clean(c.name),
         type: c.type || '',
         period:
             year === 'all'
@@ -130,17 +130,6 @@ function calc(c, year, opts) {
         terms = new Map(),
         phrases = new Map();
     let prev = null;
-    const authors = new Map();
-    for (const { raw: m } of ms) {
-        let k = String(m.from_id || m.from || '');
-        if (k && !authors.has(k))
-            authors.set(
-                k,
-                opts.anon
-                    ? 'Участник ' + (authors.size + 1)
-                    : trunc(m.from || 'Участник ' + (authors.size + 1), 32)
-            );
-    }
     for (const { raw: m, t } of ms) {
         const d = new Date(t),
             day = days(t),
@@ -154,7 +143,8 @@ function calc(c, year, opts) {
         let p = people.get(k);
         if (!p && k) {
             p = {
-                name: authors.get(k),
+                id: k,
+                name: clean(m.from) || 'Участник ' + (people.size + 1),
                 n: 0,
                 starts: 0,
                 night: 0,
@@ -210,7 +200,7 @@ function calc(c, year, opts) {
                 if (p && ['laugh', 'thanks'].includes(key)) p[key] += n;
             }
             for (const e of es) inc(emojis, e.replace(/\uFE0F/g, ''));
-            if (opts.quotes && !opts.anon) {
+            if (opts.quotes) {
                 for (const word of w)
                     if (
                         word.length >= 4 &&
@@ -254,10 +244,9 @@ function calc(c, year, opts) {
         const firstBold = Array.isArray(m.text)
             ? m.text.find((x) => x && x.type === 'bold')
             : null;
-        let title =
-            opts.quotes && !opts.anon
-                ? trunc(firstBold?.text || txt.split('\n')[0] || txt, 100)
-                : 'Сообщение от ' + dateFmt(day);
+        let title = opts.quotes
+            ? trunc(firstBold?.text || txt.split('\n')[0] || txt, 100)
+            : 'Сообщение от ' + dateFmt(day);
         if (!title) title = 'Сообщение от ' + dateFmt(day);
         const rec = {
             title,
@@ -280,7 +269,7 @@ function calc(c, year, opts) {
             let q = m.poll,
                 answers = (Array.isArray(q.answers) ? q.answers : [])
                     .map((a) => [
-                        opts.anon || !opts.quotes
+                        !opts.quotes
                             ? 'Вариант ' + (q.answers.indexOf(a) + 1)
                             : trunc(flat(a.text), 62),
                         num(a.voters),
@@ -289,10 +278,9 @@ function calc(c, year, opts) {
             let total = num(q.total_voters);
             S.pollVoters += total;
             S.polls.push({
-                q:
-                    opts.anon || !opts.quotes
-                        ? 'Опрос от ' + dateFmt(day)
-                        : trunc(flat(q.question), 100),
+                q: !opts.quotes
+                    ? 'Опрос от ' + dateFmt(day)
+                    : trunc(flat(q.question), 100),
                 date: dateFmt(day),
                 total,
                 answers,
@@ -409,12 +397,14 @@ self.onmessage = async ({ data: d }) => {
         } else if (d.cmd === 'analyze') {
             self.postMessage({
                 cmd: 'result',
+                request: d.request,
                 stats: calc(chats[d.index], d.year, d.opts),
             });
         }
     } catch (e) {
         self.postMessage({
             cmd: 'error',
+            request: d.request,
             message:
                 e instanceof SyntaxError
                     ? 'Не удалось прочитать JSON. Выберите result.json из экспорта Telegram Desktop.'
