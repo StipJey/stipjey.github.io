@@ -1,0 +1,151 @@
+---
+import { TELEGRAM_CHANNEL } from '../consts';
+import TelegramIcon from '../components/TelegramIcon.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/home.css';
+import '../styles/wrapped.css';
+
+const title = 'Telegram Wrapped — итоги года в Телеграме по переписке';
+const description = 'Сделайте минутное видео со статистикой чата или канала Telegram. Выберите result.json, настройте карточки и скачайте ролик. Бесплатно, без отправки переписки на сервер.';
+const app = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Telegram Wrapped',
+    url: new URL(Astro.url.pathname, Astro.site),
+    description,
+    inLanguage: 'ru',
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'RUB' },
+};
+---
+<!doctype html>
+<html lang="ru">
+    <head>
+        {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="connect-src https://mc.yandex.ru https://mc.yandex.com https://yandex.ru; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com; worker-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'" />}
+        <BaseHead {title} {description} webvisor={false} image="/og/happy2027.jpg" imageWidth={1200} imageHeight={630} />
+        <meta property="og:image:alt" content="Telegram Wrapped. Итоги года в Telegram в минутном видео." />
+        <script type="application/ld+json" set:html={JSON.stringify(app)} />
+    </head>
+    <body class="home-page">
+        <Header />
+        <main class="home wrapped ym-hide-content">
+            <section class="tile setup">
+                <p class="section-index">Итоги года в Telegram</p>
+                <h1>Telegram <em>Wrapped</em></h1>
+                <p class="intro">Кто чаще писал первым? Сколько дней вы общались подряд? Соберите из переписки или постов канала минутное видео для сторис.</p>
+                <noscript>Для обработки файла и создания видео включите JavaScript.</noscript>
+                <label class="drop" id="drop" for="file">
+                    <span class="button button-primary">↑ Выбрать result.json</span>
+                    <small>или перетащите файл сюда</small>
+                    <input type="file" id="file" accept=".json,application/json" />
+                </label>
+                <div id="fileStatus" class="status" aria-live="polite">Переписка остаётся на вашем устройстве.</div>
+                <div class="helpers">
+                    <button id="demo">▶ Посмотреть пример</button>
+                    <a href="#export">Где взять JSON? ↓</a>
+                </div>
+                <label class="field" id="chatField" hidden>Чат из общей выгрузки<select id="chat"></select></label>
+            </section>
+            <section class="tile settings">
+                <h2>Сюжет и оформление</h2>
+                <div class="modes" id="modes">
+                    <button class="mode active" data-mode="channel">
+                        <span>✈</span>Канал<small>Посты и реакции</small>
+                    </button>
+                    <button class="mode" data-mode="love">
+                        <span>♥</span>Влюблённые<small>Ваши общие моменты</small>
+                    </button>
+                    <button class="mode" data-mode="friends">
+                        <span>✦</span>Друзья<small>Шутки и общение</small>
+                    </button>
+                    <button class="mode" data-mode="group">
+                        <span>◉</span>Групповой чат<small>Участники и активность</small>
+                    </button>
+                </div>
+                <div class="fields">
+                    <label class="field">Период<select id="year" disabled>
+                            <option>Сначала выберите файл</option>
+                        </select>
+                    </label>
+                    <label class="field">Оформление<select id="theme">
+                            <option value="auto">По типу истории</option>
+                            <option value="bright">Яркое</option>
+                            <option value="romance">Романтика</option>
+                            <option value="electric">Электрическое</option>
+                            <option value="warm">Тёплое</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="checks">
+                    <label>
+                        <input id="quotes" type="checkbox"> Показывать цитаты, частые слова и тексты опросов</label>
+                    <label>
+                        <input id="anon" type="checkbox"> Скрыть имена, название чата и цитаты</label>
+                </div>
+                <button id="generate" class="primary wide" disabled>Создать Wrapped →</button>
+                <div class="status" id="analysisStatus" aria-live="polite"></div>
+            </section>
+            <section class="tile preview" id="preview" aria-label="Предпросмотр видео">
+                <div class="stage" id="stage">
+                    <canvas id="film" width="1080" height="1920" aria-label="Предпросмотр сторис">
+                    </canvas>
+                    <button id="exitFull">Закрыть</button>
+                </div>
+                <div class="controls">
+                    <button id="prev" disabled title="Предыдущий слайд">←</button>
+                    <button id="play" disabled>С начала</button>
+                    <button id="pause" disabled>Пауза</button>
+                    <button id="next" disabled title="Следующий слайд">→</button>
+                    <button id="full" title="Полноэкранный режим">⛶</button>
+                </div>
+                <input class="timeline" id="seek" aria-label="Позиция видео" type="range" min="0" max="60" step="0.01" value="0" disabled>
+                <div class="meta">
+                    <span id="clock">0:00 / 1:00</span>
+                    <span id="page">9:16 · 1080p</span>
+                </div>
+                <div class="exports">
+                    <button class="primary" id="record" disabled>↓ MP4</button>
+                    <button id="webm" disabled>↓ WebM</button>
+                </div>
+                <div class="status" id="hint" aria-live="polite">Загрузите JSON, чтобы создать историю. Видео без звука.</div>
+            </section>
+            <section class="tile" id="editorPanel" hidden>
+                <h2>Карточки <span id="count" class="tag">
+                    </span>
+                </h2>
+                <p class="quiet">Уберите лишнее, поменяйте порядок или подпись. Длительность автоматически распределится на 60 секунд.</p>
+                <div class="editor" id="editor">
+                </div>
+                <button id="restore" class="wide" style="margin-top:10px">Вернуть исходные карточки</button>
+            </section>
+            <aside class="tile support">
+                <TelegramIcon />
+                <p>Нужна помощь или есть идея? Напишите <a href="https://t.me/stipjey" data-goal="telegram" target="_blank" rel="noopener noreferrer">мне в Telegram</a> или загляните в канал <a id="support" href={TELEGRAM_CHANNEL} target="_blank" rel="noopener noreferrer">«Заметки о работе» ↗</a></p>
+            </aside>
+            <section class="tile help" id="export">
+                <h2>Как получить историю чата Telegram</h2>
+                <ol>
+                    <li>В Telegram Desktop на компьютере откройте нужный чат или канал. В меню ⋮ выберите «Экспорт истории чата».</li>
+                    <li>Укажите период и формат JSON. Фото и видео скачивать не нужно.</li>
+                    <li>Откройте папку экспорта и выберите здесь файл result.json. Для общей выгрузки укажите один чат из списка.</li>
+                </ol>
+                <details>
+                    <summary>Как сохранить видео с итогами года?</summary>
+                    <p>Выберите год или всю историю и нажмите «Создать Wrapped». Проверьте имена и подписи, удалите лишние карточки. Выберите MP4 или WebM и оставьте вкладку открытой на минуту. Доступные форматы зависят от браузера. Ролик записывается без звука.</p>
+                </details>
+                <details>
+                    <summary>Как считаются итоги и где хранятся данные?</summary>
+                    <p>Файл читается в отдельном Web Worker в браузере. Генератор не отправляет переписку на сервер и не сохраняет её в браузере. Обновление страницы очищает данные. Яндекс Метрика считает посещения и действия с инструментом. Вебвизор отключён. В события не передаются имена, названия файлов и текст карточек. Служебные записи исключены, элементы медиаальбомов считаются отдельными сообщениями. Реакции — агрегированные, участники опросов суммируются, а не дедуплицируются. Слова и фразы ищутся по словарям и регулярным выражениям, без определения эмоций или намерений. Начало разговора — первое сообщение после паузы не менее 8 часов. Ночные сообщения — с 00:00 до 05:59 по времени экспорта. Используются только даты из файла; неполный год не экстраполируется.</p>
+                    <p>Карточки про любовь, заботу, благодарность, смех, встречи и рабочие слова показывают число найденных слов, фраз и эмодзи, а не число событий или оценку отношений. Эмодзи реакций не включают платные и кастомные реакции. Рейтинг постов по эмодзи исключает платные реакции, но может включать кастомные. При подсчёте слов разные формы считаются отдельно; ссылки исключаются из словаря. Ответы — сообщения с reply_to_message_id.</p>
+                </details>
+            </section>
+        </main>
+        <Footer compact />
+        <script>
+            import '../scripts/wrapped/app.js';
+        </script>
+    </body>
+</html>

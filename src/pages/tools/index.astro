@@ -15,6 +15,13 @@ const tools = toolFiles
         ...file.toolData,
         link: file.url,
     }))
+    .concat({
+        link: '/happy2027/',
+        title: 'Telegram Wrapped',
+        description: 'Итоги года в Telegram в формате минутного видео по истории чата или канала.',
+        emoji: '🎬',
+        order: 1,
+    })
     .sort((a, b) => (a.order || 99) - (b.order || 99));
 ---
 

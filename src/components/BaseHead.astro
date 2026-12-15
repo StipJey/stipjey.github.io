@@ -4,6 +4,7 @@
 import '../styles/global.css';
 
 interface Props {
+    webvisor?: boolean;
     title: string;
     description: string;
     seoTitle?: string;
@@ -126,7 +127,7 @@ const socialImageURL = new URL(socialImage, Astro.site);
 <meta name="yandex-verification" content="385e9e757fa09ce7" />
 
 <!-- Yandex.Metrika counter -->
-<script type="text/javascript" is:inline>
+<script type="text/javascript" is:inline data-webvisor={String(Astro.props.webvisor ?? true)}>
     (function (m, e, t, r, i, k, a) {
         m[i] =
             m[i] ||
@@ -154,7 +155,7 @@ const socialImageURL = new URL(socialImage, Astro.site);
 
     ym(106572860, 'init', {
         ssr: true,
-        webvisor: true,
+        webvisor: document.currentScript.dataset.webvisor === 'true',
         clickmap: true,
         ecommerce: 'dataLayer',
         referrer: document.referrer,
