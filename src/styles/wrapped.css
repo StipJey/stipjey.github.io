@@ -403,6 +403,10 @@
     top: 0;
     background: var(--surface-soft);
 }
+#editorPanel > .quiet {
+    margin-top: 20px;
+}
+#videoTitle,
 .name-list input {
     width: 100%;
     min-width: 0;

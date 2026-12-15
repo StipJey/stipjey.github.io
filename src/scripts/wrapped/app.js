@@ -23,7 +23,7 @@ for (const id of [
 ]) {
     document.getElementById(id).addEventListener('click', () => track(id));
 }
-for (const id of ['chat', 'year', 'theme', 'quotes', 'seek']) {
+for (const id of ['chat', 'year', 'theme', 'quotes', 'seek', 'videoTitle']) {
     document.getElementById(id).addEventListener('change', () => track(id));
 }
 for (const modeName of Object.keys(MODES)) {
@@ -502,7 +502,8 @@ function frame(t) {
         rr(x, 24, w, 4, 2, P[2] + '55');
         if (j <= i) rr(x, 24, w * (j < i ? 1 : clamp(local / dur)), 4, 2, P[2]);
     }
-    fit(chatTitle() || 'TELEGRAM WRAPPED', 34, 62, 15, 365, P[2], 800);
+    const titleText = $('videoTitle').value.trim();
+    if (titleText) fit(titleText, 34, 62, 15, 365, P[2], 800);
     text(
         `${String(i + 1).padStart(2, '0')} / ${cards.length}`,
         506,
@@ -530,11 +531,16 @@ function modeSet(m) {
 }
 let request = 0;
 const aliases = new Map();
-const titleKey = Symbol('chat');
-let chatKey = titleKey;
-function chatTitle() {
-    return aliases.get(chatKey) || stats.name;
+const customTitles = new Map();
+function defaultTitle() {
+    if (mode === 'love') return 'Наш год ❤️';
+    if (mode === 'friends') return 'Наш год в Telegram';
+    return stats.name;
 }
+$('videoTitle').oninput = () => {
+    customTitles.set(mode, $('videoTitle').value);
+    pause();
+};
 function showNames(open) {
     $('namePanel').hidden = !open;
     $('names').setAttribute('aria-expanded', String(open));
@@ -565,14 +571,13 @@ function showNames(open) {
         row.append(label, cell);
         rows.append(row);
     }
-    if (stats.name && !stats.people.some((p) => p.id === chatKey))
-        addRow(chatKey, stats.name);
     for (const person of stats.people) addRow(person.id, person.name);
     $('nameRows').append(rows);
 }
 $('names').onclick = () => showNames($('namePanel').hidden);
 function applyStory() {
     renderMode = mode;
+    $('videoTitle').value = customTitles.get(mode) ?? defaultTitle();
     cards = makeStories(stats, renderMode);
     baseCards = structuredClone(cards);
     $('editorPanel').hidden = false;
@@ -620,12 +625,6 @@ function createWorker(demo) {
         } else if (d.cmd === 'result') {
             track(demo ? 'demo_ready' : 'story_ready');
             stats = d.stats;
-            // Keep the title alias even for years when this person did not write.
-            if (chatKey === titleKey && !aliases.has(titleKey)) {
-                chatKey =
-                    stats.people.find((p) => p.name === stats.name)?.id ??
-                    titleKey;
-            }
             applyStory();
             showNames(!$('namePanel').hidden);
             if (first && demo) {
@@ -665,8 +664,8 @@ function setChat() {
               ? 'friends'
               : 'group'
     );
-    $('quotes').checked = false;
-    chatKey = titleKey;
+    customTitles.clear();
+    $('videoTitle').value = '';
     aliases.clear();
     showNames(false);
     generateStory();
@@ -681,7 +680,8 @@ function load(file, demo = false) {
     stats = null;
     pos = 0;
     $('editorPanel').hidden = true;
-    chatKey = titleKey;
+    customTitles.clear();
+    $('videoTitle').value = '';
     aliases.clear();
     showNames(false);
     $('year').disabled = true;
@@ -1007,7 +1007,7 @@ function unlock() {
     for (let id of ['play', 'pause', 'prev', 'next', 'seek', 'record', 'webm'])
         $(id).disabled = !cards.length;
     for (let id of ['file', 'theme', 'quotes', 'chat']) $(id).disabled = false;
-    $('names').disabled = !stats || (!stats.name && !stats.people.length);
+    $('names').disabled = !stats?.people.length;
     $('namePanel').inert = false;
     $('year').disabled = !loaded;
 

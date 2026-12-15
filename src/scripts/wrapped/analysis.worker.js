@@ -268,19 +268,12 @@ function calc(c, year, opts) {
         if (m.poll && typeof m.poll === 'object') {
             let q = m.poll,
                 answers = (Array.isArray(q.answers) ? q.answers : [])
-                    .map((a) => [
-                        !opts.quotes
-                            ? 'Вариант ' + (q.answers.indexOf(a) + 1)
-                            : trunc(flat(a.text), 62),
-                        num(a.voters),
-                    ])
+                    .map((a) => [trunc(flat(a.text), 62), num(a.voters)])
                     .sort((a, b) => b[1] - a[1]);
             let total = num(q.total_voters);
             S.pollVoters += total;
             S.polls.push({
-                q: !opts.quotes
-                    ? 'Опрос от ' + dateFmt(day)
-                    : trunc(flat(q.question), 100),
+                q: trunc(flat(q.question), 100),
                 date: dateFmt(day),
                 total,
                 answers,

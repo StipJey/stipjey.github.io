@@ -10,7 +10,7 @@ test('Приватность, выбор чата и события Wrapped', as
         type: 'message',
         date: '2026-03-08T09:30:00',
         from: 'Личное имя',
-        text: 'Личное сообщение',
+        text: 'Личное сообщение из семи слов для проверки',
         poll: {
             question: 'Личный вопрос',
             total_voters: 3,
@@ -36,19 +36,23 @@ test('Приватность, выбор чата и события Wrapped', as
         buffer: Buffer.from(JSON.stringify({ chats })),
     });
     const editor = page.locator('#editor');
-    await expect(editor).toContainText('Опрос от');
-    await expect(editor).not.toContainText('Личный');
-    await page.locator('#quotes').check();
+    await expect(page.locator('#quotes')).toBeChecked();
+    await expect(editor).toContainText('Личное сообщение');
+    await expect(page.locator('#videoTitle')).toHaveValue('Первый');
+    await page.locator('#videoTitle').fill('Свой заголовок');
     await expect(editor).toContainText('Личный вопрос');
     await page.click('#names');
     await page.getByLabel('В видео вместо Личное имя').fill('Псевдоним');
     await page.locator('#quotes').uncheck();
-    await expect(editor).toContainText('Опрос от');
+    await expect(editor).toContainText('Личный вопрос');
+    await expect(editor).not.toContainText('Личное сообщение');
+    await expect(page.locator('#videoTitle')).toHaveValue('Свой заголовок');
     await expect(page.locator('#nameRows input').last()).toHaveValue(
         'Псевдоним'
     );
     await page.selectOption('#chat', { label: 'Второй' });
     await expect(page.locator('#record')).toBeEnabled();
+    await expect(page.locator('#videoTitle')).toHaveValue('Второй');
     await page.click('#names');
     await expect(page.locator('#nameRows input').last()).toHaveValue('');
     const queue = await page.evaluate(() =>
@@ -61,7 +65,7 @@ test('Приватность, выбор чата и события Wrapped', as
         'wrapped_story_ready',
     ]);
     expect(JSON.stringify(queue)).not.toMatch(
-        /Псевдоним|secret|Личн|Первый|Второй/
+        /Свой заголовок|Псевдоним|secret|Личн|Первый|Второй/
     );
 });
 
@@ -105,13 +109,11 @@ test('Автопересчёт, замена имён и отмена запис
             }))
         ),
     };
-    await page
-        .locator('#file')
-        .setInputFiles({
-            name: 'result.json',
-            mimeType: 'application/json',
-            buffer: Buffer.from(JSON.stringify(data)),
-        });
+    await page.locator('#file').setInputFiles({
+        name: 'result.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(data)),
+    });
     await expect(page.locator('#analysisStatus')).toContainText(
         'Сообщений — 2'
     );
@@ -119,7 +121,11 @@ test('Автопересчёт, замена имён и отмена запис
     await expect(page.locator('#analysisStatus')).toContainText(
         'Сообщений — 4'
     );
+    const title = page.locator('#editorPanel #videoTitle');
+    await expect(title).toHaveValue('Наш год в Telegram');
     await page.click('[data-mode=love]');
+    await expect(title).toHaveValue('Наш год ❤️');
+    await title.fill('Мы вдвоём');
     await expect(page.locator('#editor')).toContainText('Наш год вдвоём');
     await page.click('#names');
     await page.getByLabel('В видео вместо Василий Иванов').fill('Я');
@@ -127,8 +133,14 @@ test('Автопересчёт, замена имён и отмена запис
     await page.evaluate(() => (window.labels = []));
     await page.selectOption('#theme', 'warm');
     const labels = await page.evaluate(() => window.labels);
-    expect(labels).toEqual(expect.arrayContaining(['Я', 'Петя']));
+    expect(labels).toEqual(expect.arrayContaining(['Я', 'Петя', 'Мы вдвоём']));
     expect(labels.join(' ')).not.toMatch(/Василий|Девопс/);
+    await page.evaluate(() => (window.labels = []));
+    await title.fill('');
+    await page.selectOption('#theme', 'bright');
+    expect(await page.evaluate(() => window.labels.join(' '))).not.toMatch(
+        /Мы вдвоём|Наш год|Девопс|TELEGRAM WRAPPED/
+    );
     for (let i = 0; i < 2; i++) {
         await page.click('#webm');
         await expect(page.locator('#progress')).toBeVisible();

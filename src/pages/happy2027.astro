@@ -81,17 +81,8 @@ const app = {
                 </div>
                 <div class="checks">
                     <label>
-                        <input id="quotes" type="checkbox"> Показывать цитаты, частые слова и тексты опросов</label>
-                </div>
-                <button id="names" class="wide" aria-controls="namePanel" aria-expanded="false" disabled>Изменить имена</button>
-                <div id="namePanel" hidden>
-                    <p class="quiet">Замены сразу видны в видео. Текст цитат и опросов остаётся как в переписке.</p>
-                    <div class="name-list">
-                        <table>
-                            <thead><tr><th>В файле JSON</th><th>В видео</th></tr></thead>
-                            <tbody id="nameRows"></tbody>
-                        </table>
-                    </div>
+                        <input id="quotes" type="checkbox" checked /> Показывать цитаты и частые слова</label>
+                    <small>Вопросы и варианты ответов в опросах видны всегда.</small>
                 </div>
                 <div class="status" id="analysisStatus" aria-live="polite"></div>
             </section>
@@ -128,6 +119,20 @@ const app = {
                 <h2>Карточки <span id="count" class="tag">
                     </span>
                 </h2>
+                <label class="field">Заголовок видео
+                    <input id="videoTitle" type="text" maxlength="80" autocomplete="off" placeholder="Без заголовка" />
+                    <small>В левом верхнем углу каждой карточки. Очистите поле, чтобы убрать заголовок.</small>
+                </label>
+                <button id="names" class="wide" aria-controls="namePanel" aria-expanded="false" disabled>Изменить имена</button>
+                <div id="namePanel" hidden>
+                    <p class="quiet">Замены сразу видны в видео. Текст цитат и опросов остаётся как в переписке.</p>
+                    <div class="name-list">
+                        <table>
+                            <thead><tr><th>В файле JSON</th><th>В видео</th></tr></thead>
+                            <tbody id="nameRows"></tbody>
+                        </table>
+                    </div>
+                </div>
                 <p class="quiet">Уберите лишнее, поменяйте порядок или подпись. Длительность автоматически распределится на 60 секунд.</p>
                 <div class="editor" id="editor">
                 </div>
