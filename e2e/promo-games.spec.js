@@ -21,3 +21,21 @@ test('Промоигра на телефоне и переход к обсужд
     await expect(page.locator('output')).toHaveText('0 / 3');
     await expect(coins.last()).toBeEnabled();
 });
+
+test('Примеры игр и сохранение темы сайта', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/promo-games/');
+    const toggle = page.getByRole('switch');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    const card = page.locator('#games article').first();
+    const background = () =>
+        card.evaluate((element) => getComputedStyle(element).backgroundColor);
+    const dark = await background();
+    await toggle.click();
+    await page.reload();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    expect(await background()).not.toBe(dark);
+    await page.getByRole('link', { name: 'Примеры игр ↓' }).click();
+    await expect(card).toBeInViewport();
+    await expect(page.locator('#games article')).toHaveCount(9);
+});

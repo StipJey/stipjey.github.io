@@ -2,11 +2,25 @@
 import BaseHead from '../components/BaseHead.astro';
 import TelegramIcon from '../components/TelegramIcon.astro';
 import PromoFlight from '../components/PromoFlight.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/home.css';
 import '../styles/promo-games.css';
 
 const telegram = 'https://t.me/stipjey';
 const title = 'Разработка промоигр для бизнеса и геймификация приложений — Евгений Черкасов';
 const description = 'Создаю игры и промостраницы для банков, ретейла и онлайн-сервисов. Встраиваю игру в приложение, подключаю авторизацию, бонусы и аналитику. Попробуйте демо.';
+const games = [
+    ['5', '«5 букв» в духе Wordle', 'Каждый день участник угадывает слово за шесть попыток. Цвет букв подсказывает, что на своём месте. За три дня подряд игрок получает промокод.'],
+    ['АЯ', 'Филворды', 'Игрок соединяет соседние буквы на поле и находит названия городов. За разгаданное поле получает скидку на билеты.'],
+    ['А+', 'Слова из слова', 'Сколько слов можно составить из «путешествия»? Первые пять открывают бонус, а за редкие слова игрок получает дополнительные баллы.'],
+    ['↑', 'Прыжки в стиле Doodle Jump', 'Игрок прыгает с платформы на платформу и старается подняться выше. Каждая контрольная высота открывает новый приз.'],
+    ['≈', 'Рыбалка', 'Нужно заметить поклёвку и вовремя подсечь рыбу. Улов пополняет коллекцию, а за полный набор участник получает подарок.'],
+    ['★', 'Ловля монеток', 'Игрок двигает корзину, ловит падающие монеты и пропускает камни. В конце раунда монеты превращаются в баллы программы лояльности.'],
+    ['×3', 'Три в ряд', 'Участник меняет местами соседние фишки и собирает ряды из одинаковых товаров. За выполненное задание получает купон на покупку.'],
+    ['◫', 'Найди пару', 'Игрок переворачивает карточки и запоминает, где спрятаны пары. Каждая пара знакомит с предложением одного из партнёров акции.'],
+    ['→', 'Раннер', 'Герой бежит по городу, перепрыгивает препятствия и собирает посылки. На финише игрок открывает бесплатную доставку.'],
+];
 const formats = [
     ['Банк', 'Знакомство с кешбэком', 'Клиент выбирает категории на месяц и получает попытку в игре. За собранные монеты открывается дополнительная категория.'],
     ['Ретейл', 'Повторная покупка', 'После покупки в приложении появляется наклейка. За полную коллекцию магазин выдаёт промокод на следующий заказ.'],
@@ -36,51 +50,66 @@ const service = {
         <meta property="og:image:alt" content="Промоигры для бизнеса. Лисёнок на самолёте собирает монеты." />
         <script type="application/ld+json" set:html={JSON.stringify(service)} />
     </head>
-    <body class="promo">
-        <a class="skip" href="#main">К содержанию</a>
-        <header class="wrap bar">
-            <a href="/" class="author">
-                <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true">
-                    <path fill="#fa5426" d="M8 3H32V6H35V12H38V20H40V27H37V30H30V27H27V24H13V27H10V30H3V27H0V20H2V12H5V6H8Z"/>
-                    <path fill="white" d="M10 10H14V14H18V18H14V22H10V18H6V14H10ZM24 16H28V20H24ZM29 11H33V15H29Z"/>
-                </svg>
-                Евгений Черкасов
-            </a>
-            <nav aria-label="Разделы страницы">
-                <a href="#formats">Сценарии</a>
-                <a href="#integration">Интеграция</a>
-                <a href="#faq">Вопросы</a>
-            </nav>
-            <a class="contact" href={telegram} data-goal="telegram"><TelegramIcon /> Telegram</a>
-        </header>
-        <main id="main">
-            <section class="wrap hero">
-                <div>
-                    <p class="label">Разработка на заказ</p>
-                    <h1>Промоигры<br/>для бизнеса</h1>
-                    <p class="lead">Создаю игры и интерактивные акции для банков, магазинов и сервисов. Встраиваю их в ваше приложение и подключаю программу лояльности.</p>
-                    <a class="cta" href={telegram} data-goal="telegram"><TelegramIcon /> Обсудить проект</a>
-                    <p class="proof">Мой опыт — <a href="/projects/#luckybroker">игры</a> и <a href="/projects/#vtb">программа лояльности ВТБ</a></p>
+    <body class="home-page">
+        <a class="promo-skip" href="#main">К содержанию</a>
+        <Header />
+        <main class="home promo" id="main">
+            <section class="promo-hero">
+                <div class="tile hero">
+                    <div class="hero-copy">
+                        <p class="eyebrow">Разработка на заказ</p>
+                        <h1>Промоигры<br/><em>для бизнеса</em></h1>
+                        <p class="hero-lead">Создаю казуальные игры, промостраницы и интерактивные акции для банков, магазинов и сервисов. Встраиваю игру в ваше приложение и подключаю программу лояльности.</p>
+                        <div class="hero-actions">
+                            <a class="button button-primary" href={telegram} data-goal="telegram"><TelegramIcon /> Обсудить проект</a>
+                            <a class="button button-secondary" href="#games">Примеры игр ↓</a>
+                        </div>
+                    </div>
+                    <p class="experience">Мой опыт — <a href="/projects/#luckybroker">игры</a> и <a href="/projects/#vtb">программа лояльности&nbsp;ВТБ</a></p>
                 </div>
                 <PromoFlight {telegram} />
             </section>
-            <section class="wrap block" id="formats">
-                <p class="label">Сценарии акций</p>
-                <h2>Что получает ваш клиент</h2>
-                <div class="formats">
-                    {formats.map(([industry,heading,text],i) => (
-                        <article>
-                            <span>0{i+1} / {industry}</span>
+            <section class="block" id="games">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-index">01 / Примеры игр</p>
+                        <h2>Казуальные игры для акций</h2>
+                        <p>Подберу механику под вашу задачу, придумаю сюжет и оформлю игру в стиле бренда.</p>
+                    </div>
+                </div>
+                <div class="service-grid">
+                    {games.map(([icon, name, text], i) => (
+                        <article class={`tile service-card ${['lime', 'blue', 'violet'][i % 3]}`}>
+                            <span class="service-icon" aria-hidden="true">{icon}</span>
+                            <h3>{name}</h3>
+                            <p>{text}</p>
+                        </article>
+                    ))}
+                </div>
+            </section>
+            <section class="block" id="formats">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-index">02 / Сценарии акций</p>
+                        <h2>Что получает ваш клиент</h2>
+                    </div>
+                </div>
+                <div class="service-grid">
+                    {formats.map(([industry,heading,text]) => (
+                        <article class="tile service-card">
+                            <span class="card-kicker">{industry}</span>
                             <h3>{heading}</h3>
                             <p>{text}</p>
                         </article>
                     ))}
                 </div>
             </section>
-            <section class="wrap block split" id="integration">
-                <div>
-                    <p class="label">Интеграция</p>
-                    <h2>Как запустить игру в приложении банка</h2>
+            <section class="tile block split" id="integration">
+                <div class="section-heading">
+                    <div>
+                        <p class="section-index">03 / Интеграция</p>
+                        <h2>Как запустить игру в приложении банка</h2>
+                    </div>
                 </div>
                 <ol>
                     <li><h3>Выбираем действие</h3><p>Допустим, клиенты забывают выбрать кешбэк. Вместе с командой банка решаем, где показать приглашение в игру и какую награду предложить.</p></li>
@@ -89,21 +118,22 @@ const service = {
                 </ol>
             </section>
             <div class="statement">
-                <p class="wrap">{'Игра заканчивается. У клиента остаётся повод вернуться в приложение.'.split(' ').map((word,i) => <span style={`--i:${i}`}>{word} </span>)}</p>
+                <p class="statement-copy">{'Игра заканчивается. У клиента остаётся повод вернуться в приложение.'.split(' ').map((word,i) => <span style={`--i:${i}`}>{word} </span>)}</p>
             </div>
-            <section class="wrap block split" id="faq">
-                <h2>Вопросы о запуске</h2>
+            <section class="block split" id="faq">
+                <div class="section-heading"><div><p class="section-index">04 / Вопросы</p><h2>Что учесть до запуска</h2></div></div>
                 <div>
                     {faq.map(([question, answer]) => <details><summary>{question}</summary><p>{answer}</p></details>)}
                 </div>
             </section>
-            <section class="wrap closing">
+            <section class="closing">
+                <p class="section-index">На связи</p>
                 <h2>Какую задачу решит ваша игра?</h2>
-                <p>Напишите в Telegram, что вы хотите предложить клиентам и когда планируете старт. Для первого разговора достаточно идеи.</p>
-                <a href={telegram} data-goal="telegram" class="cta"><TelegramIcon /> Обсудить проект</a>
+                <p class="hero-lead">Напишите в Telegram, что вы хотите предложить клиентам и когда планируете старт. Для первого разговора достаточно идеи.</p>
+                <div class="closing-actions"><a href={telegram} data-goal="telegram" class="button button-primary"><TelegramIcon /> Обсудить проект</a></div>
             </section>
         </main>
-        <footer class="wrap bar"><a href="/">Евгений Черкасов</a><a href="/projects/">Все проекты →</a></footer>
+        <Footer compact />
         <script>
             if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 const observer = new IntersectionObserver((entries) => {
