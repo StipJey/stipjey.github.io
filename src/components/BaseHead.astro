@@ -2,6 +2,7 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
+import { TELEGRAM_CHANNEL } from '../consts';
 
 interface Props {
     webvisor?: boolean;
@@ -127,7 +128,7 @@ const socialImageURL = new URL(socialImage, Astro.site);
 <meta name="yandex-verification" content="385e9e757fa09ce7" />
 
 <!-- Yandex.Metrika counter -->
-<script type="text/javascript" is:inline data-webvisor={String(Astro.props.webvisor ?? true)}>
+<script type="text/javascript" is:inline data-channel={TELEGRAM_CHANNEL} data-webvisor={String(Astro.props.webvisor ?? true)}>
     (function (m, e, t, r, i, k, a) {
         m[i] =
             m[i] ||
@@ -164,11 +165,17 @@ const socialImageURL = new URL(socialImage, Astro.site);
         trackLinks: true,
     });
 
+    const channelUrl = document.currentScript.dataset.channel;
     document.addEventListener('click', (event) => {
         const target = event.target;
-        const link = target instanceof Element ? target.closest('a[data-goal]') : null;
-        const goal = link && link.getAttribute('data-goal');
-        if ((goal === 'telegram' || goal === 'resume' || goal === 'download_40_formulas') && typeof window.ym === 'function') {
+        const link = target instanceof Element ? target.closest('a[href]') : null;
+        if (!(link instanceof HTMLAnchorElement) || typeof window.ym !== 'function') return;
+        const url = link.href.split(/[?#]/)[0].replace(/\/$/, '');
+        if (url === channelUrl || url.startsWith(channelUrl + '/')) {
+            window.ym(106572860, 'reachGoal', 'telegram_channel');
+        }
+        const goal = link.getAttribute('data-goal');
+        if (goal === 'telegram' || goal === 'resume' || goal === 'download_40_formulas') {
             window.ym(106572860, 'reachGoal', goal);
         }
     });

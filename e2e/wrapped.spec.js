@@ -156,3 +156,19 @@ test('Автопересчёт, замена имён и отмена запис
     );
     expect(downloads).toHaveLength(0);
 });
+
+test('Отличаем канал от личного Telegram на разных страницах', async ({ page }) => {
+    const goals = (selector) =>
+        page.locator(selector).first().evaluate((link) => {
+            link.addEventListener('click', (e) => e.preventDefault(), { once: true });
+            const start = window.ym.a.length;
+            link.click();
+            return window.ym.a.slice(start)
+                .filter((call) => call[1] === 'reachGoal')
+                .map((call) => call[2]);
+        });
+    expect(await goals('#support')).toEqual(['wrapped_support', 'telegram_channel']);
+    await page.goto('/');
+    expect(await goals('a[data-goal="telegram"]')).toEqual(['telegram']);
+    expect(await goals('a.philosophy')).toEqual(['telegram_channel']);
+});

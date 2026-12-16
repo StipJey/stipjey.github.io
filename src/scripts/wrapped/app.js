@@ -205,6 +205,7 @@ let cards = [],
     rec = null,
     stream = null,
     sourceName = '',
+    isDemo = false,
     worker = null,
     chatList = [],
     loaded = false;
@@ -693,6 +694,7 @@ function load(file, demo = false) {
     $('year').replaceChildren();
     status('analysisStatus', '');
     status('hint', 'Видео без звука · 60 секунд');
+    isDemo = demo;
     sourceName = file.name;
     status(
         'fileStatus',
@@ -1137,6 +1139,8 @@ function record(format) {
                 document.body.append(a);
                 a.click();
                 track(format === 'mp4' ? 'mp4_download' : 'webm_download');
+                if (!isDemo)
+                    track(format === 'mp4' ? 'user_mp4_download' : 'user_webm_download');
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 120000);
                 status(
