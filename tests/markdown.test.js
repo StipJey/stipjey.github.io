@@ -23,3 +23,26 @@ for (const [accept, expected] of [
         if (expected) assert.match(response.headers.get('Content-Type'), /^text\/markdown/);
     });
 }
+
+test('Markdown separates UI labels and preserves highlighted code', async (t) => {
+    const { mkdtemp, writeFile, readFile, rm } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const { pathToFileURL } = await import('node:url');
+    const { default: pages } = await import('../scripts/markdown.mjs');
+    const root = await mkdtemp(tmpdir() + '/blog-markdown-');
+    t.after(() => rm(root, { recursive: true, force: true }));
+    await writeFile(root + '/index.html', `
+        <head><link type="text/markdown" href="https://example.org/index.md"></head>
+        <main>
+            <div class="chips"><span>React</span><span>TypeScript</span></div>
+            <details><summary><span>01</span><h3>Задача</h3><p>Описание</p></summary></details>
+            <label>Период<select><option>Год</option></select></label>
+            <pre><code><span>foo</span><span>()</span></code></pre>
+        </main>`);
+    await pages.hooks['astro:build:done']({ dir: pathToFileURL(root) });
+    const output = await readFile(root + '/index.md', 'utf8');
+    assert.match(output, /React, TypeScript/);
+    assert.match(output, /01\n\n### Задача\n\nОписание/);
+    assert.match(output, /Период — Год/);
+    assert.match(output, /foo\(\)/);
+});

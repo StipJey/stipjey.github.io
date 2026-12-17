@@ -18,10 +18,25 @@ function clean(node, url) {
     for (const key of ['href', 'src']) {
         if (props?.[key]) props[key] = new URL(props[key], url).href;
     }
-    if (node.children) {
-        node.children = node.children.flatMap((child) =>
-            props?.className?.includes('proof-item') && child.tagName === 'strong' ? [child, { type: 'text', value: ' ' }] : [child],
-        ).filter((child) => clean(child, url));
+    // Shiki splits source code into adjacent spans inside pre/code.
+    if (!node.children || ['pre', 'code'].includes(node.tagName)) return true;
+
+    if (node.tagName === 'summary') node.tagName = 'div';
+    const tags = props?.className?.some((name) =>
+        ['chips', 'chapter-stack'].includes(name),
+    );
+    const children = node.children.filter((child) => clean(child, url));
+    node.children = [];
+    for (const child of children) {
+        const previous = node.children.at(-1);
+        if (previous?.type === 'text' && child.tagName === 'select') {
+            previous.value = previous.value.trimEnd() + ' — ';
+        }
+        if (previous?.type === 'element' && child.type === 'element' &&
+            previous.tagName !== 'br' && child.tagName !== 'br') {
+            node.children.push({ type: 'text', value: tags ? ', ' : ' ' });
+        }
+        node.children.push(child);
     }
     return true;
 }
