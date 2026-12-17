@@ -171,4 +171,8 @@ test('Отличаем канал от личного Telegram на разных
     await page.goto('/');
     expect(await goals('a[data-goal="telegram"]')).toEqual(['telegram']);
     expect(await goals('a.philosophy')).toEqual(['telegram_channel']);
+    await page.goto('/blog/itogi-goda-v-telegram/');
+    expect(await goals('a[href="https://t.me/frontend_lead_mentor/1214"]')).toEqual([
+        'telegram_channel',
+    ]);
 });

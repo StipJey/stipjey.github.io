@@ -165,13 +165,16 @@ const socialImageURL = new URL(socialImage, Astro.site);
         trackLinks: true,
     });
 
-    const channelUrl = document.currentScript.dataset.channel;
+    const channelUrls = [
+        document.currentScript.dataset.channel,
+        'https://t.me/frontend_lead_mentor',
+    ];
     document.addEventListener('click', (event) => {
         const target = event.target;
         const link = target instanceof Element ? target.closest('a[href]') : null;
         if (!(link instanceof HTMLAnchorElement) || typeof window.ym !== 'function') return;
         const url = link.href.split(/[?#]/)[0].replace(/\/$/, '');
-        if (url === channelUrl || url.startsWith(channelUrl + '/')) {
+        if (channelUrls.some((channel) => url === channel || url.startsWith(channel + '/'))) {
             window.ym(106572860, 'reachGoal', 'telegram_channel');
         }
         const goal = link.getAttribute('data-goal');
