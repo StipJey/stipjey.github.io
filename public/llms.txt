@@ -1,0 +1,18 @@
+# Евгений Черкасов (Evgeny Cherkasov)
+
+> Евгений Черкасов (StipJey) — руководитель frontend-разработки и автор этого сайта. Занимается архитектурой веб-приложений, развитием команд и внедрением AI в разработку.
+
+## Об авторе
+
+- [Евгений Черкасов](https://stipjey.github.io/index.md): чем могу помочь команде, примеры работы и контакты.
+- [Резюме на английском](https://stipjey.github.io/cv/index.md): опыт работы, технологии и управление командами.
+- [Проекты](https://stipjey.github.io/projects/index.md): история проектов и моя роль в них.
+- [GitHub](https://github.com/StipJey): публичные репозитории.
+- [Telegram](https://t.me/stipjey): связаться со мной.
+
+## Статьи
+
+- [Собеседование на тимлида](https://stipjey.github.io/blog/sobesedovanie-na-timlida/index.md): вопросы и примеры ответов для руководителя команды.
+- [SSR, SSG и SPA](https://stipjey.github.io/blog/ssr-ssg-spa/index.md): выбор подхода к рендерингу.
+- [type и interface](https://stipjey.github.io/blog/type-vs-interface/index.md): различия в TypeScript.
+- [Все статьи](https://stipjey.github.io/blog/index.md): архив блога.

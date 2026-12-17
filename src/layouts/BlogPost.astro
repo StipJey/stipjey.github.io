@@ -26,6 +26,8 @@ const blogPostingSchema = {
 	description,
 	author: {
 		'@type': 'Person',
+		'@id': 'https://stipjey.github.io/#person',
+		url: 'https://stipjey.github.io/',
 		name: 'Евгений Черкасов',
 	},
 	datePublished: pubDate.toISOString(),
@@ -36,6 +38,8 @@ const blogPostingSchema = {
 	},
 	publisher: {
 		'@type': 'Person',
+		'@id': 'https://stipjey.github.io/#person',
+		url: 'https://stipjey.github.io/',
 		name: 'Евгений Черкасов',
 	},
 	...(heroImage && {

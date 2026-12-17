@@ -72,6 +72,8 @@ const socialImageURL = new URL(socialImage, Astro.site);
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+<link rel="alternate" type="text/markdown" href={new URL(canonicalURL.pathname.replace(/\/$/, "") + "/index.md", Astro.site)} />
+<meta name="author" content="Евгений Черкасов" />
 
 <!-- Primary Meta Tags -->
 <title>{pageTitle}</title>
