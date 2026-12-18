@@ -247,6 +247,8 @@ test('opens the article comparison and preserves a personal plan after editing t
     }
 
     await comparison.getByRole('link', { name: '5–8 апреля' }).click();
+    await expect(page.locator('#exampleTitle')).toHaveText('Отпуск 5–8 апреля');
+    await expect(day(page, '2027-04-05')).toBeVisible();
     const salary = page.locator('#salary');
     await expect(salary).toHaveValue('300000');
     expect(await selectedDates(page, 'manual')).toEqual([

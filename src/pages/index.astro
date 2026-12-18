@@ -107,6 +107,7 @@ const cases = [
             <div class="hero-grid" aria-label="Обо мне">
                 <section class="tile hero">
                     <HeroIntro />
+                    <div class="hero-colors" aria-hidden="true"></div>
                     <div class="hero-topline">
                         <span class="availability"><span class="availability-dot"></span> Открыт к предложениям</span>
                         <span class="location">Санкт-Петербург · Удалённо</span>
@@ -116,8 +117,8 @@ const cases = [
                         <h1>Развиваю <em>frontend</em>, команды и процессы.</h1>
                         <p class="hero-lead">Руковожу frontend-разработкой программы лояльности крупного банка. Развиваю архитектуру, команды и процессы, применяю AI в продукте и работе команды.</p>
                         <div class="hero-actions">
-                            <a class="button button-primary" href={telegram} target="_blank" rel="noopener noreferrer" data-goal="telegram"><TelegramIcon /> Написать в Telegram</a>
-                            <a class="button button-secondary" href={resume} target="_blank" rel="noopener noreferrer" data-goal="resume">Смотреть резюме</a>
+                            <a data-glass="action" class="button button-primary" href={telegram} target="_blank" rel="noopener noreferrer" data-goal="telegram"><TelegramIcon /> Написать в Telegram</a>
+                            <a data-glass="button" class="button button-secondary" href={resume} target="_blank" rel="noopener noreferrer" data-goal="resume">Смотреть резюме</a>
                         </div>
                     </div>
                 </section>

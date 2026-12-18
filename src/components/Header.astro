@@ -1,15 +1,17 @@
 ---
+import '../lib/glass/glass.css';
 import TelegramIcon from './TelegramIcon.astro';
 const telegram = 'https://t.me/stipjey';
 ---
 
 <noscript><div><img src="https://mc.yandex.ru/watch/106572860" style="position:absolute;left:-9999px" alt="" /></div></noscript>
-<header class="site-header">
-    <nav class="site-nav" aria-label="Основная навигация">
+<header data-glass-root class="site-header">
+    <nav data-glass="header" class="site-nav" aria-label="Основная навигация">
         <a class="identity" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined} aria-label="Евгений Черкасов — главная">
             <span class="identity-copy"><strong>Евгений<span class="identity-surname"> Черкасов</span></strong><small>Head of Frontend Development</small></span>
         </a>
-        <div class="nav-links">
+        <div class="nav-links" data-lens-track>
+            <span data-glass="lens" aria-hidden="true"></span>
             <a href="/projects/">Проекты</a>
             <a href="/tools/">Инструменты</a>
             <a href="/#consulting">Консультации</a>
@@ -36,6 +38,28 @@ const telegram = 'https://t.me/stipjey';
         </details>
     </nav>
 </header>
+<script>
+    import { mountGlass } from '../lib/glass';
+    mountGlass();
+
+    const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+    if (menu) {
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && menu.open) {
+                menu.open = false;
+                menu.querySelector('summary')?.focus();
+            }
+        });
+        document.addEventListener('click', ({ target }) => {
+            if (target instanceof Element && (!menu.contains(target) || target.closest('a'))) {
+                menu.open = false;
+            }
+        });
+        document.addEventListener('focusin', ({ target }) => {
+            if (target instanceof Node && !menu.contains(target)) menu.open = false;
+        });
+    }
+</script>
 <script is:inline>
     (() => {
         const toggle = document.getElementById('site-theme');
@@ -64,15 +88,19 @@ const telegram = 'https://t.me/stipjey';
 </script>
 <style>
     .site-header {
-        position: relative;
+        position: sticky;
+        top: 0;
         z-index: 10;
-        padding: 0 clamp(1rem, 3vw, 2.5rem);
-        background: var(--surface);
-        border-bottom: 1px solid var(--line);
+        padding: 12px clamp(10px, 2.4vw, 34px) 0;
+        pointer-events: none;
     }
     .site-nav {
-        max-width: 1440px;
-        min-height: 82px;
+        max-width: 1432px;
+        border-radius: 18px;
+        pointer-events: auto;
+        padding: 10px 14px 10px 22px;
+        box-sizing: border-box;
+        min-height: 68px;
         margin: 0 auto;
         display: flex;
         align-items: center;
@@ -95,30 +123,53 @@ const telegram = 'https://t.me/stipjey';
     .nav-links a { color: var(--text-primary); font-size: .77rem; font-weight: 600; white-space: nowrap; }
     .nav-links a:hover { color: var(--brand); }
     .theme-toggle {
+        --size: 28px;
         position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        flex: 0 0 auto;
-        width: 64px;
-        height: 36px;
-        padding: 0 8px;
-        border: 1px solid var(--line);
+        display: inline-grid;
+        grid-template-columns: repeat(2, var(--size));
+        grid-template-rows: var(--size);
+        place-items: center;
+        flex: none;
+        padding: 4px;
+        border: 0;
         border-radius: 999px;
+        background: var(--surface-soft);
         color: var(--text-primary);
-        background: var(--surface-raised);
+        box-shadow: inset 0 0 0 1px var(--line);
         cursor: pointer;
     }
-    .theme-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; z-index: 1; }
-    .theme-toggle .theme-moon { fill: none; }
-    .theme-thumb { position: absolute; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-soft); box-shadow: 0 1px 5px rgba(0, 0, 0, .14); }
-    .theme-toggle[aria-checked='true'] .theme-thumb { transform: translateX(28px); }
-    .theme-toggle[aria-checked='true'] .theme-sun, .theme-toggle[aria-checked='false'] .theme-moon { opacity: .5; }
+    .theme-toggle svg {
+        position: relative;
+        z-index: 1;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .theme-thumb {
+        position: absolute;
+        inset: 4px auto auto 4px;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        background: var(--surface-raised);
+        box-shadow: 0 1px 4px #10264826, inset 0 1px 1px #ffffff40;
+    }
+    .theme-toggle[aria-checked='true'] .theme-thumb { transform: translateX(100%); }
+    .theme-toggle[aria-checked='true'] .theme-sun,
+    .theme-toggle[aria-checked='false'] .theme-moon { color: var(--text-muted); }
+    .theme-toggle[aria-checked='false'] .theme-sun,
+    .theme-toggle[aria-checked='true'] .theme-moon { color: var(--brand); }
     .contact-link {
         display: inline-flex;
         align-items: center;
-        gap: .6rem;
-        padding: .7rem 1rem;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 40px;
+        padding: 0 1rem;
         border-radius: 10px;
         background: var(--brand);
         color: var(--on-accent);
@@ -133,24 +184,27 @@ const telegram = 'https://t.me/stipjey';
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto auto;
             column-gap: 1rem;
-            padding: .7rem 0;
+            padding: 8px 10px 8px 16px;
+            min-height: 0;
         }
         .identity { grid-column: 1; grid-row: 1; min-width: 0; }
         .nav-actions { grid-column: 2; grid-row: 1; justify-self: end; }
         .nav-links { display: none; }
         .mobile-menu { display: block; grid-column: 3; grid-row: 1; }
         .mobile-menu summary {
+            -webkit-tap-highlight-color: transparent;
             display: grid;
             place-items: center;
             width: 36px;
             height: 36px;
-            border: 1px solid var(--line);
+            border: 0;
             border-radius: 10px;
-            background: var(--surface-raised);
+            background: var(--surface-soft);
             color: var(--text-primary);
             cursor: pointer;
             list-style: none;
         }
+        .mobile-menu summary:active { background: var(--line); }
         .mobile-menu summary::-webkit-details-marker { display: none; }
         .mobile-menu summary svg {
             width: 19px;
@@ -162,15 +216,18 @@ const telegram = 'https://t.me/stipjey';
         }
         .mobile-menu-links {
             position: absolute;
-            top: calc(100% - .25rem);
-            right: clamp(1rem, 3vw, 2.5rem);
+            top: calc(100% + 10px);
+            right: 0;
             display: grid;
             min-width: 180px;
             padding: .4rem;
-            border: 1px solid var(--line);
-            border-radius: 12px;
+            border: 0;
+            border-radius: 18px;
             background: var(--surface-raised);
-            box-shadow: 0 14px 36px rgba(23, 34, 53, .16);
+            background: color-mix(in srgb, var(--surface-raised) 44%, transparent);
+            -webkit-backdrop-filter: blur(11px) saturate(135%);
+            backdrop-filter: blur(11px) saturate(135%);
+            box-shadow: inset 0 0 0 1px var(--line), 0 12px 30px #17223520;
         }
         .mobile-menu-links a {
             padding: .65rem .8rem;
@@ -194,17 +251,19 @@ const telegram = 'https://t.me/stipjey';
         .identity { gap: .5rem; }
         .identity-copy strong { font-size: .72rem; }
         .identity-surname { display: none; }
-        .theme-toggle { width: 58px; height: 34px; }
-        .theme-thumb { width: 26px; height: 26px; }
-        .theme-toggle[aria-checked='true'] .theme-thumb { transform: translateX(24px); }
-        .contact-link { padding: .57rem .7rem; }
+        .theme-toggle { --size: 26px; }
+        .contact-link { min-height: 36px; padding: 0 .7rem; }
         .nav-actions { gap: .5rem; }
     }
     @media (max-width: 350px) {
-        .contact-link { font-size: .68rem; }
+        .contact-link { font-size: .68rem; padding: .5rem; }
+        .contact-link :global(svg) { display: none; }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .mobile-menu-links { background: var(--surface-raised); }
     }
     @media (prefers-reduced-motion: no-preference) {
-        .nav-links a, .contact-link, .theme-toggle, .theme-thumb, .theme-toggle svg { transition: color 180ms ease, background-color 180ms ease, transform 220ms ease, opacity 180ms ease, box-shadow 180ms ease; }
-        .contact-link:hover, .theme-toggle:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(23, 34, 53, .16); }
+        .nav-links a, .contact-link, .theme-toggle, .theme-thumb, .theme-toggle svg { transition: color 180ms ease, background-color 180ms ease, transform 320ms cubic-bezier(.2, 1.45, .35, 1), opacity 180ms ease, box-shadow 180ms ease; }
+
     }
 </style>

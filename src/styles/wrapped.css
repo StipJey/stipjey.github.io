@@ -192,7 +192,7 @@
     grid-column: 2;
     grid-row: 1/6;
     position: sticky;
-    top: 8px;
+    top: var(--header-clearance);
     padding: 16px;
     scroll-margin-top: 8px;
 }

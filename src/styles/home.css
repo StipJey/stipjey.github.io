@@ -37,7 +37,7 @@
 .hero-copy { margin-block: auto; }
 .hero-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .73rem; }
 .availability { display: inline-flex; align-items: center; gap: 8px; padding: 5px 9px; border-radius: 99px; background: #e7fae7; color: #14522c; font-weight: 650; }
-.availability-dot { display: block; width: 7px; height: 7px; background: #2eb75b; border-radius: 50%; }
+.availability-dot { display: block; width: 7px; height: 7px; background: #2eb75b; box-shadow: 0 0 7px #2eb75b80; border-radius: 50%; }
 .location { color: var(--home-muted); white-space: nowrap; }
 .hero .eyebrow { margin-bottom: 14px; font-size: .83rem; font-weight: 700; color: var(--home-muted); }
 .hero h1 { max-width: 18ch; font-size: clamp(2rem, 3.4vw, 3.95rem); line-height: 1.16; }
@@ -365,4 +365,28 @@
     }
 
     .home-page .magnetic-button:active { scale: .97; }
+}
+
+.hero-colors {
+    opacity: .42;
+    position: absolute;
+    z-index: -1;
+    inset: -35%;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 32% 40% at 73% 27%, #79baff59, transparent),
+        radial-gradient(ellipse 34% 30% at 59% 80%, #a28aff42, transparent),
+        radial-gradient(ellipse 29% 42% at 20% 67%, #52dec438, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-colors {
+        animation: hero-drift 16s ease-in-out infinite alternate paused;
+    }
+    .hero-colors[data-visible] { animation-play-state: running; }
+}
+
+@keyframes hero-drift {
+    from { transform: translate(-6%, 4%); }
+    to { transform: translate(9%, -8%) rotate(18deg); }
 }

@@ -1,0 +1,82 @@
+html:has([data-glass='header']) {
+    --header-clearance: 92px;
+    scroll-padding-top: var(--header-clearance);
+}
+@media (max-width: 980px) {
+    html:has([data-glass='header']) {
+        --header-clearance: 76px;
+    }
+}
+[data-glass] {
+    --glass-color: var(--surface-raised);
+    --glass-opacity: 76%;
+    position: relative;
+    isolation: isolate;
+    border-radius: 10px;
+}
+[data-glass] > canvas {
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    max-width: calc(100% + 12px);
+}
+[data-glass][data-glass] {
+    background: color-mix(
+        in srgb,
+        var(--glass-color) var(--glass-opacity),
+        transparent
+    ) !important;
+    backdrop-filter: blur(14px) saturate(135%);
+    box-shadow:
+        inset 0 1px 2px #ffffff90,
+        inset 0 -1px 2px #132f6026,
+        0 6px 22px #192e5614;
+}
+[data-glass][data-ready] {
+    background: transparent !important;
+    backdrop-filter: none;
+    box-shadow: 0 5px 18px #192e5612;
+}
+[data-glass='header'] {
+    --glass-opacity: 53%;
+}
+[data-glass='action'] {
+    --glass-color: var(--brand);
+    --glass-opacity: 100%;
+}
+[data-lens-track] {
+    position: relative;
+    isolation: isolate;
+}
+[data-glass='lens'] {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 40px;
+    translate: 0 -50%;
+    z-index: -1;
+    pointer-events: none;
+    display: none;
+    --glass-color: var(--brand);
+    --glass-opacity: 13%;
+}
+[data-glass='lens'][data-active] {
+    display: block;
+}
+@media (forced-colors: active) {
+    [data-glass] > canvas {
+        display: none;
+    }
+    [data-glass][data-glass] {
+        background: Canvas !important;
+        border: 1px solid CanvasText;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home a[data-glass],
+    .home a[data-glass]:hover svg {
+        transition: none;
+        transform: none;
+    }
+}
