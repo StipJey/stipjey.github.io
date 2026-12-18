@@ -25,8 +25,8 @@
 .home *, .home *::before, .home *::after { box-sizing: border-box; }
 .home h1, .home h2, .home h3, .home p { margin: 0; }
 .home h1, .home h2, .home h3 { color: inherit; letter-spacing: -.045em; }
-.home h1, .home h2 { font-family: 'Unbounded', sans-serif; font-weight: 650; }
-.home h3 { font-family: 'Montserrat', sans-serif; font-weight: 750; }
+.home h1, .home h2 { font-family: 'Unbounded Variable', sans-serif; font-weight: 650; }
+.home h3 { font-family: 'Montserrat Variable', sans-serif; font-weight: 750; }
 .home a { text-decoration: none; }
 .home a:focus-visible, .home summary:focus-visible { outline: 3px solid var(--home-brand); outline-offset: 3px; }
 .home .tile { background: var(--home-surface); border: 1px solid var(--home-line); border-radius: 18px; box-shadow: 0 10px 30px rgba(27, 39, 62, .035); }
@@ -61,7 +61,7 @@
 .proof-item small { display: inline-block; margin-top: 6px; color: var(--home-muted); font-size: .68rem; line-height: 1.35; font-weight: 450; }
 .philosophy { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 23px; background: var(--surface-soft) !important; color: var(--home-text) !important; border-color: var(--home-line) !important; }
 .philosophy .card-kicker { color: var(--home-muted); }
-.philosophy h2 { font-family: 'Montserrat', sans-serif; font-size: clamp(1rem, 1.25vw, 1.3rem); line-height: 1.2; letter-spacing: -.02em; }
+.philosophy h2 { font-family: 'Montserrat Variable', sans-serif; font-size: clamp(1rem, 1.25vw, 1.3rem); line-height: 1.2; letter-spacing: -.02em; }
 .philosophy p { color: var(--home-muted); font-size: .82rem; line-height: 1.5; }
 .channel-readers strong { color: var(--home-text); font-size: 1.15rem; }
 .telegram-orbit { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #3585f2; color: #fff; box-shadow: 0 10px 18px rgba(0, 0, 0, .24); }
@@ -70,7 +70,7 @@
 .channel-link:hover { text-decoration: underline; }
 .channel-link span { display: inline-block; margin-left: 4px; }
 .expertise { grid-column: 2 / -1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 17px 20px; }
-.expertise h2 { font-family: 'Montserrat', sans-serif; font-size: 1rem; letter-spacing: -.02em; }
+.expertise h2 { font-family: 'Montserrat Variable', sans-serif; font-size: 1rem; letter-spacing: -.02em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips span { padding: 5px 9px; background: #e8f0ff; color: #0c3c88; border-radius: 7px; font-size: .66rem; font-weight: 650; }
 

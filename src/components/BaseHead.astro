@@ -1,6 +1,13 @@
 ---
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/montserrat/wght-italic.css';
+import '@fontsource-variable/unbounded';
+import bodyRu from '@fontsource-variable/montserrat/files/montserrat-cyrillic-wght-normal.woff2?url';
+import headingRu from '@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2?url';
+import bodyLatin from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import headingLatin from '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { TELEGRAM_CHANNEL } from '../consts';
 
@@ -62,13 +69,9 @@ const socialImageURL = new URL(socialImage, Astro.site);
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Font preloads -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&display=swap"
-    rel="stylesheet"
-/>
+{[bodyRu, headingRu, bodyLatin, headingLatin].map((href) => (
+    <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+))}
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

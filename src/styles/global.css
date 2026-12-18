@@ -92,7 +92,7 @@ html {
 }
 
 body {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Montserrat Variable', sans-serif;
     font-optical-sizing: auto;
     font-weight: 400;
     font-style: normal;
@@ -121,7 +121,7 @@ h3,
 h4,
 h5,
 h6 {
-    font-family: 'Unbounded', sans-serif;
+    font-family: 'Unbounded Variable', sans-serif;
     font-optical-sizing: auto;
     font-weight: 500;
     font-style: normal;

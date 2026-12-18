@@ -56,7 +56,9 @@ export function mountGlass() {
         new IntersectionObserver(([entry]) =>
             colors.toggleAttribute('data-visible', entry.isIntersecting)
         ).observe(colors);
-    if (matchMedia('(forced-colors: active)').matches) return;
+    // Keep touch-first devices on CSS, including restored scroll positions.
+    if (matchMedia('(forced-colors: active), (hover: none), (pointer: coarse)').matches)
+        return;
     // Let content and fonts settle before compiling shaders on text-heavy pages.
     if (colors) attachSurfaces(reduced);
     else window.setTimeout(() => attachSurfaces(reduced), 1500);

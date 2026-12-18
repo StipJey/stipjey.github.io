@@ -90,3 +90,49 @@ test('История кликов не меняет плавающее меню 
         'hidden'
     );
 });
+
+test('На сенсорном экране стекло остаётся на CSS после прокрутки', async ({
+    browser,
+}) => {
+    const page = await browser.newPage({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+    });
+    try {
+        await page.goto('/');
+        const fonts = await page.evaluate(async () => {
+            await document.fonts.ready;
+            return Array.from(document.fonts)
+                .filter((font) => font.status === 'loaded')
+                .map((font) => font.family);
+        });
+        expect(fonts).toEqual(expect.arrayContaining([
+            expect.stringContaining('Montserrat'),
+            expect.stringContaining('Unbounded'),
+        ]));
+        const canvas = page.locator('[data-glass] canvas');
+        await expect(canvas).toHaveCount(0);
+        await page.evaluate(() => window.scrollTo(0, 320));
+        await page.waitForFunction(() => window.scrollY > 0);
+        await page.locator('.mobile-menu summary').click();
+        await expect(page.locator('.mobile-menu-links')).toBeVisible();
+        await expect(canvas).toHaveCount(0);
+        await expect(page.locator('[data-glass="header"]')).toHaveCSS(
+            'backdrop-filter',
+            /blur/
+        );
+    } finally {
+        await page.close();
+    }
+});
+
+test('На десктопе с WebGL2 шапка преломляет фон', async ({ page }) => {
+    await page.goto('/');
+    const supported = await page.evaluate(() =>
+        Boolean(document.createElement('canvas').getContext('webgl2'))
+    );
+    test.skip(!supported, 'WebGL2 недоступен');
+    await expect(page.locator('[data-glass="header"][data-ready] > canvas'))
+        .toHaveCount(1, { timeout: 15000 });
+});
