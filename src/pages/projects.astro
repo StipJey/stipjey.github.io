@@ -50,7 +50,7 @@ import '../styles/projects.css';
                             {[project.demo, project.additionalDemo].map((demo) => demo && (
                                 <figure class:list={['chapter-demo', { 'chapter-demo-portrait': demo.height > demo.width * 1.5 }]}>
                                     <div class="chapter-demo-media">
-                                        {demo.still ? (
+                                        {'still' in demo && typeof demo.still === 'string' ? (
                                             <img
                                                 src={`/projects/${demo.file}.webp`}
                                                 width={demo.width}
@@ -65,7 +65,7 @@ import '../styles/projects.css';
                                                 loop
                                                 playsinline
                                                 preload="none"
-                                                poster={`/projects/${demo.poster ?? demo.file}.webp`}
+                                                poster={`/projects/${('poster' in demo && demo.poster) || demo.file}.webp`}
                                                 src={`/projects/${demo.file}.mp4`}
                                                 width={demo.width}
                                                 height={demo.height}

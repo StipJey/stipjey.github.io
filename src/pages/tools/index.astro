@@ -8,12 +8,17 @@ const currentDesc =
     'Коллекция бесплатных онлайн-инструментов: счетчик кликов, упражнения для дыхания и многое другое для вашей продуктивности.';
 const currentImage = '/og/tools-v2.png';
 
-const toolFiles = await Astro.glob('./*.astro');
-const tools = toolFiles
-    .filter((file: any) => !file.url?.endsWith('/tools') && file.toolData)
-    .map((file: any) => ({
+const toolFiles = import.meta.glob<{ toolData: {
+    title: string;
+    description: string;
+    emoji: string;
+    order: number;
+} }>(['./*.astro', '!./index.astro'], { eager: true });
+const tools = Object.entries(toolFiles)
+    .filter(([, file]) => file.toolData)
+    .map(([path, file]) => ({
         ...file.toolData,
-        link: file.url,
+        link: '/tools/' + path.slice(2, -6) + '/',
     }))
     .concat({
         link: '/happy2027/',
