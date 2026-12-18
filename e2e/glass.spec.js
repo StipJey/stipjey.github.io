@@ -118,9 +118,9 @@ test('На сенсорном экране стекло остаётся на CS
         await page.locator('.mobile-menu summary').click();
         await expect(page.locator('.mobile-menu-links')).toBeVisible();
         await expect(canvas).toHaveCount(0);
-        await expect(page.locator('[data-glass="header"]')).toHaveCSS(
+        await expect(page.locator('.mobile-menu-links')).toHaveCSS(
             'backdrop-filter',
-            /blur/
+            /blur\(14px\)/
         );
     } finally {
         await page.close();
