@@ -65,7 +65,7 @@
 .philosophy p { color: var(--home-muted); font-size: .82rem; line-height: 1.5; }
 .channel-readers strong { color: var(--home-text); font-size: 1.15rem; }
 .telegram-orbit { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #3585f2; color: #fff; box-shadow: 0 10px 18px rgba(0, 0, 0, .24); }
-.telegram-orbit svg { display: block; width: 25px; height: 25px; translate: -1px 1px; }
+.telegram-orbit svg { display: block; width: 25px; height: 25px; translate: -2px -1px; }
 .channel-link { color: var(--home-brand); font-size: .75rem; font-weight: 700; }
 .channel-link:hover { text-decoration: underline; }
 .channel-link span { display: inline-block; margin-left: 4px; }
