@@ -116,12 +116,14 @@
 .case-details dd { margin: 4px 0 0; color: var(--home-muted); font-size: .77rem; line-height: 1.5; }
 .home .text-link { display: inline-flex; align-items: center; gap: 8px; margin: 16px 2px 0; font-size: .8rem; font-weight: 750; color: var(--home-brand); }
 
+.project-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .project-card { min-height: 235px; display: flex; flex-direction: column; align-items: flex-start; padding: 23px; color: var(--home-text) !important; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .project-card:hover, .project-card:focus-visible { transform: translateY(-3px); border-color: var(--home-brand); box-shadow: 0 12px 27px rgba(33, 80, 152, .12); }
 .project-art { display: grid; place-items: center; width: 45px; height: 45px; margin-bottom: 8px; border-radius: 10px; font-size: 2rem; font-weight: 800; line-height: 1; text-align: center; }
 .project-clicker .project-art { color: #0eae7d; background: #ddfcf3; }
 .project-breeze .project-art { color: #146ae4; background: #e5efff; }
 .project-vacation .project-art { color: #e27c27; background: #fff0df; }
+.project-wrapped .project-art { color: #7947ca; background: #efe6ff; }
 .project-type { color: var(--home-muted); font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .project-card h3 { margin-top: 5px; font-size: 1rem; }
 .project-card p { margin-top: 9px; font-size: .77rem; color: var(--home-muted); line-height: 1.5; }
@@ -171,6 +173,7 @@
     }
 }
 @media (max-width: 1120px) {
+    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto; }
     .hero { grid-row: span 2; }
     .proof { grid-column: 2; }
@@ -191,12 +194,15 @@
     .hero { grid-column: 1 / -1; grid-row: auto; min-height: 420px; }
     .proof { grid-column: 1 / -1; min-height: 190px; }
     .philosophy { grid-column: 1 / -1; min-height: 190px; }
-    .service-grid, .case-grid, .project-grid { grid-template-columns: 1fr; }
+    .service-grid, .case-grid { grid-template-columns: 1fr; }
     .service-card summary { min-height: 230px; }
     .case-card summary { min-height: 155px; }
     .project-card { min-height: 195px; }
     .post-grid { grid-template-columns: 1fr; }
     .closing-meta { flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+    .project-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
     .hero { padding: 21px; min-height: 420px; }
