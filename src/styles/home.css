@@ -32,7 +32,7 @@
 .home .tile { background: var(--home-surface); border: 1px solid var(--home-line); border-radius: 18px; box-shadow: 0 10px 30px rgba(27, 39, 62, .035); }
 .home .section-index, .home .card-kicker { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--home-muted); }
 
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-rows: minmax(245px, auto) minmax(104px, auto); gap: var(--home-card-gap); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .86fr) minmax(0, .57fr); grid-template-rows: minmax(245px, auto) minmax(104px, auto); gap: var(--home-card-gap); }
 .hero { grid-row: span 2; min-height: 395px; padding: clamp(24px, 2.4vw, 38px); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; position: relative; overflow: hidden; }
 .hero-copy { margin-block: auto; }
 .hero-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .73rem; }
@@ -51,6 +51,13 @@
 .button-primary { background: var(--home-brand); color: var(--on-accent, #fff) !important; box-shadow: 0 8px 18px rgba(17, 99, 224, .18); }
 .button-primary:hover { box-shadow: 0 13px 25px rgba(17, 99, 224, .27); }
 .button-secondary { color: var(--home-text) !important; border: 1px solid var(--home-line); background: var(--home-surface); }
+.proof { display: grid; grid-template-columns: 1fr 1fr; padding: 19px 21px; }
+.proof-item { display: flex; flex-direction: column; justify-content: center; padding: 13px 15px; min-width: 0; }
+.proof-item:nth-child(odd) { border-right: 1px solid var(--home-line); }
+.proof-item:nth-child(-n+2) { border-bottom: 1px solid var(--home-line); }
+.proof-item strong { font-size: clamp(1.45rem, 2vw, 2rem); letter-spacing: -.07em; line-height: 1.05; white-space: nowrap; }
+.proof-item span { font-size: .78rem; line-height: 1.4; font-weight: 700; margin-top: 8px; }
+.proof-item small { display: inline-block; margin-top: 6px; color: var(--home-muted); font-size: .68rem; line-height: 1.35; font-weight: 450; }
 .philosophy { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 23px; background: var(--surface-soft) !important; color: var(--home-text) !important; border-color: var(--home-line) !important; }
 .philosophy .card-kicker { color: var(--home-muted); }
 .philosophy h2 { font-family: 'Montserrat Variable', sans-serif; font-size: clamp(1rem, 1.25vw, 1.3rem); line-height: 1.2; letter-spacing: -.02em; }
@@ -166,6 +173,10 @@
 }
 @media (max-width: 1120px) {
     .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto; }
+    .hero { grid-row: span 2; }
+    .proof { grid-column: 2; }
+    .philosophy { grid-column: 2; min-height: 200px; }
+    .expertise { grid-column: 1 / -1; }
     .lower-grid { grid-template-columns: 1fr; row-gap: var(--home-section-gap); }
     .post-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -179,8 +190,8 @@
     .home { padding-top: 12px; }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .hero { grid-column: 1 / -1; grid-row: auto; min-height: 420px; }
+    .proof { grid-column: 1 / -1; min-height: 190px; }
     .philosophy { grid-column: 1 / -1; min-height: 190px; }
-    .expertise { grid-column: 1 / -1; }
     .service-grid, .case-grid, .project-grid { grid-template-columns: 1fr; }
     .service-card summary { min-height: 230px; }
     .case-card summary { min-height: 155px; }
@@ -195,6 +206,11 @@
     .hero h1 { font-size: clamp(1.7rem, 8.2vw, 2.35rem); }
     .hero-actions { flex-direction: column; align-items: stretch; }
     .home .button { justify-content: center; text-align: center; }
+    .proof { padding: 11px; }
+    .proof-item { padding: 12px; }
+    .proof-item strong { font-size: 1.3rem; }
+    .proof-item span { font-size: clamp(.62rem, 3.1vw, .7rem); }
+    .proof-item small { font-size: .62rem; }
     .section-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
     .section-heading p:not(.section-index) { font-size: .8rem; }
     .consulting h2 { font-size: 1.6rem; }
