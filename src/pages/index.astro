@@ -122,12 +122,6 @@ const cases = [
                         </div>
                     </div>
                 </section>
-                <section class="tile proof" id="experience" aria-label="Опыт и результаты">
-                    <div class="proof-item"><strong>≈ 50</strong><span>интервью<br /><small>провёл с кандидатами</small></span></div>
-                    <div class="proof-item"><strong>10+</strong><span>успешных наймов<br /><small>11 прошли испытательный срок</small></span></div>
-                    <div class="proof-item"><strong>2 недели</strong><span>до самостоятельной работы<br /><small>раньше — 2 месяца</small></span></div>
-                    <div class="proof-item"><strong>≈ 2×</strong><span>быстрее вёрстка и интеграция<br /><small>после обновления системы вёрстки</small></span></div>
-                </section>
                 <a class="tile philosophy" href={channel} target="_blank" rel="noopener noreferrer" aria-label="Читать Telegram-канал: Заметки о работе">
                     <span class="card-kicker">Telegram-канал</span>
                     <h2>Заметки о работе</h2>
@@ -155,7 +149,7 @@ const cases = [
             </section>
 
             <section class="home-section" id="results">
-                <div class="section-heading"><div><p class="section-index">02 / Результаты</p><h2>Результаты работы</h2><p>Задачи, решения и измеримые изменения.</p></div></div>
+                <div class="section-heading" id="experience"><div><p class="section-index">02 / Результаты</p><h2>Результаты работы</h2><p>Три примера с последнего места работы.</p></div></div>
                 <div class="case-grid">
                     {cases.map((item, index) => (
                         <details class={`tile case-card ${item.color}`}>
